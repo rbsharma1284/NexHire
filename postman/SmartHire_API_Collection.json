@@ -363,6 +363,14 @@
           }
         },
         {
+          "name": "Admin Sync Live Tech Jobs (Public API)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/jobs/sync-live"
+          }
+        },
+        {
           "name": "Get Notifications",
           "request": {
             "method": "GET",

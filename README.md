@@ -1,6 +1,6 @@
-# SmartHire – Smart Recruitment & Job Portal
+# NexHire — Next-gen talent intelligence
 
-SmartHire is a full-stack recruitment and internship platform built with **React, TypeScript, Tailwind CSS, Java 21, Spring Boot 3, Spring Security (JWT), Hibernate/JPA, and MySQL 8.4**. It connects **Students/Candidates**, **Recruiters**, and **Platform Administrators** with automated PDF/DOCX resume parsing, transparent skill-match scoring, application tracking, and interview scheduling.
+NexHire (formerly SmartHire) is a full-stack recruitment and internship platform built with **React, TypeScript, Tailwind CSS, Java 21, Spring Boot 3, Spring Security (JWT), Hibernate/JPA, and MySQL 8.4**. It connects **Students/Candidates**, **Recruiters**, and **Platform Administrators** with automated PDF/DOCX resume parsing, ATS keyword scoring, blind screening, role-specific interview prep, and real-time messaging.
 
 ---
 

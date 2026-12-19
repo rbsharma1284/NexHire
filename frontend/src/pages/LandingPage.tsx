@@ -91,7 +91,7 @@ export const LandingPage: React.FC = () => {
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-xs">
               <Sparkles className="h-3.5 w-3.5" />
-              Skill-Matched Recruitment &amp; Internship Intelligence
+              Skill-Matched Talent Intelligence &amp; Career Platform
             </span>
             <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.1]">
               Hire smarter. Land roles{' '}
@@ -100,8 +100,8 @@ export const LandingPage: React.FC = () => {
               </span>
             </h1>
             <p className="mt-5 text-base text-slate-600 sm:text-lg leading-relaxed">
-              SmartHire connects ambitious students and graduates with verified tech companies using automated resume
-              parsing, transparent skill-match scoring, and streamlined interview scheduling.
+              NexHire connects ambitious students and graduates with verified tech companies using automated resume
+              parsing, ATS readiness checks, transparent skill-match scoring, and streamlined interview scheduling.
             </p>
           </div>
 
@@ -213,7 +213,7 @@ export const LandingPage: React.FC = () => {
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Verified Employers</span>
             <h2 className="mt-1 font-display text-2xl font-extrabold text-slate-900 sm:text-3xl">
-              Top Companies Hiring on SmartHire
+              Top Companies Hiring on NexHire
             </h2>
             <p className="mt-2 text-sm text-slate-600">
               Explore engineering-first organizations offering internships, graduate roles, and full-time positions.
@@ -255,7 +255,7 @@ export const LandingPage: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Seamless Workflow</span>
           <h2 className="mt-1 font-display text-2xl font-extrabold text-slate-900 sm:text-3xl">
-            How SmartHire Works
+            How NexHire Works
           </h2>
         </div>
 
@@ -264,7 +264,7 @@ export const LandingPage: React.FC = () => {
             {
               step: '01',
               title: 'Upload & Parse Resume',
-              desc: 'Upload your PDF or DOCX resume. SmartHire extracts your technical skills and education automatically for one-click review.',
+              desc: 'Upload your PDF or DOCX resume. NexHire extracts your technical skills and education automatically for one-click review.',
               icon: FileSearch,
             },
             {
@@ -319,7 +319,7 @@ export const LandingPage: React.FC = () => {
               },
               {
                 quote:
-                  'As a recruiter, filtering applicants by skill match and scheduling Google Meet rounds directly inside SmartHire cut our screening time in half.',
+                  'As a recruiter, filtering applicants by skill match and scheduling Google Meet rounds directly inside NexHire cut our screening time in half.',
                 name: 'Vikram Malhotra',
                 role: 'Lead Technical Recruiter',
               },
@@ -350,7 +350,7 @@ export const LandingPage: React.FC = () => {
             <div>
               <BrandLogo />
               <p className="mt-3 text-xs text-slate-500 leading-relaxed">
-                SmartHire is a full-stack recruitment platform connecting students, recruiters, and verified companies.
+                NexHire — Next-gen talent intelligence connecting students, recruiters, and verified companies.
               </p>
             </div>
             <div>
@@ -379,7 +379,7 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-10 border-t border-slate-100 pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-            <p>&copy; {new Date().getFullYear()} SmartHire Recruitment Platform. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} NexHire. Next-gen talent intelligence. All rights reserved.</p>
             <p>Built with Java 21, Spring Boot, MySQL &amp; React</p>
           </div>
         </div>

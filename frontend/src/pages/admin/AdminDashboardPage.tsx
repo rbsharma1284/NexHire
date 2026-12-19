@@ -5,6 +5,7 @@ import {
   Building2,
   CalendarClock,
   FileCheck2,
+  RefreshCw,
   ShieldAlert,
   Users,
 } from 'lucide-react';
@@ -20,14 +21,32 @@ export const AdminDashboardPage: React.FC = () => {
   const { showToast } = useToast();
   const [data, setData] = useState<AdminDashboard | null>(null);
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
 
-  useEffect(() => {
+  const loadDashboard = () => {
     adminApi
       .dashboard()
       .then(setData)
       .catch((err) => showToast(extractErrorMessage(err), 'error'))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadDashboard();
   }, [showToast]);
+
+  const handleSyncLiveJobs = async () => {
+    setSyncing(true);
+    try {
+      const res = await adminApi.syncLiveJobs();
+      showToast(`${res.message} (${res.source})`, res.syncedCount > 0 ? 'success' : 'info');
+      loadDashboard();
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Failed to sync live jobs'), 'error');
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   if (loading || !data) {
     return (
@@ -42,10 +61,16 @@ export const AdminDashboardPage: React.FC = () => {
       title="Platform Analytics & Governance"
       subtitle="Monitor user growth, active job listings, hiring funnel health, and moderation reports."
       actions={
-        <Link to="/admin/reports" className="btn-secondary">
-          <ShieldAlert className="h-4 w-4 text-rose-600" />
-          Open Reports ({data.openReports})
-        </Link>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={handleSyncLiveJobs} disabled={syncing} className="btn-primary text-xs">
+            <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
+            {syncing ? 'Syncing Live Jobs...' : 'Sync Live Tech Jobs'}
+          </button>
+          <Link to="/admin/reports" className="btn-secondary">
+            <ShieldAlert className="h-4 w-4 text-rose-600" />
+            Open Reports ({data.openReports})
+          </Link>
+        </div>
       }
     >
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">

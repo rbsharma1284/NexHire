@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { CalendarClock, Clock, MapPin, User, Video } from 'lucide-react';
+import { BookOpenCheck, CalendarClock, Clock, MapPin, User, Video } from 'lucide-react';
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { PageLoader } from '../../components/LoadingSkeleton';
 import { EmptyState } from '../../components/EmptyState';
+import { InterviewPrepModal } from '../../components/InterviewPrepModal';
 import { InterviewStatusBadge } from '../../components/StatusBadge';
 import { studentApi } from '../../api/services';
 import type { Interview } from '../../types';
@@ -13,6 +14,7 @@ export const StudentInterviewsPage: React.FC = () => {
   const { showToast } = useToast();
   const [interviews, setInterviews] = useState<Interview[]>([]);
   const [loading, setLoading] = useState(true);
+  const [prepJobId, setPrepJobId] = useState<number | null>(null);
 
   useEffect(() => {
     studentApi
@@ -63,20 +65,31 @@ export const StudentInterviewsPage: React.FC = () => {
 
               {iv.notes && <p className="text-xs text-slate-600 leading-relaxed">{iv.notes}</p>}
 
-              {iv.meetingLink && (
-                <a
-                  href={iv.meetingLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-primary w-full"
+              <div className="flex flex-wrap gap-2 pt-1">
+                {iv.meetingLink && (
+                  <a
+                    href={iv.meetingLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-primary flex-1"
+                  >
+                    <Video className="h-4 w-4" /> Join Interview Room
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPrepJobId(iv.jobId)}
+                  className="btn-secondary flex-1"
                 >
-                  <Video className="h-4 w-4" /> Join Interview Room
-                </a>
-              )}
+                  <BookOpenCheck className="h-4 w-4 text-indigo-600" /> Prep Questions
+                </button>
+              </div>
             </div>
           ))}
         </div>
       )}
+
+      {prepJobId && <InterviewPrepModal jobId={prepJobId} onClose={() => setPrepJobId(null)} />}
     </DashboardLayout>
   );
 };

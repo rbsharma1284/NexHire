@@ -1,10 +1,12 @@
 package com.smarthire.controller;
 
+import com.smarthire.dto.FeatureDtos;
 import com.smarthire.dto.JobDtos;
 import com.smarthire.dto.PageResponse;
 import com.smarthire.entity.enums.EmploymentType;
 import com.smarthire.entity.enums.ExperienceLevel;
 import com.smarthire.entity.enums.WorkMode;
+import com.smarthire.service.InterviewPrepService;
 import com.smarthire.service.JobService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +21,7 @@ import java.util.List;
 public class JobController {
 
     private final JobService jobService;
+    private final InterviewPrepService interviewPrepService;
 
     @GetMapping
     public ResponseEntity<PageResponse<JobDtos.JobDto>> searchJobs(
@@ -45,5 +48,10 @@ public class JobController {
     @GetMapping("/{id}")
     public ResponseEntity<JobDtos.JobDto> getJobDetails(@PathVariable Long id) {
         return ResponseEntity.ok(jobService.getJobDetails(id));
+    }
+
+    @GetMapping("/{id}/interview-prep")
+    public ResponseEntity<FeatureDtos.InterviewPrepResponse> getInterviewPrep(@PathVariable Long id) {
+        return ResponseEntity.ok(interviewPrepService.getPrepForJob(id));
     }
 }

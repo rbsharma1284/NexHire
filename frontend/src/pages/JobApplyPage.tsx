@@ -134,7 +134,7 @@ export const JobApplyPage: React.FC = () => {
 
             {resumes.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-500">
-                No resume uploaded yet. Upload a PDF or DOCX above, or continue with your SmartHire profile.
+                No resume uploaded yet. Upload a PDF or DOCX above, or continue with your NexHire profile.
               </div>
             ) : (
               <div className="space-y-2.5">

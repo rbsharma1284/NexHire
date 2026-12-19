@@ -17,6 +17,8 @@ public interface JobRepository extends JpaRepository<Job, Long>, JpaSpecificatio
     long countByRecruiterProfileIdAndStatus(Long recruiterProfileId, JobStatus status);
     long countByCompanyIdAndStatus(Long companyId, JobStatus status);
     long countByStatus(JobStatus status);
+    boolean existsByExternalJobKey(String externalJobKey);
+    java.util.Optional<Job> findByExternalJobKey(String externalJobKey);
     List<Job> findTop6ByStatusOrderByCreatedAtDesc(JobStatus status);
     List<Job> findByStatusOrderByCreatedAtDesc(JobStatus status);
 

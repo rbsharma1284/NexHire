@@ -4,7 +4,10 @@ import {
   CalendarPlus,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
   Mail,
+  MessageSquare,
   Search,
   UserCheck,
   Users,
@@ -13,12 +16,13 @@ import {
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { PageLoader } from '../../components/LoadingSkeleton';
 import { EmptyState } from '../../components/EmptyState';
+import { ApplicationChatModal } from '../../components/ApplicationChatModal';
 import { ApplicationStatusBadge, MatchBadge } from '../../components/StatusBadge';
 import { recruiterApi } from '../../api/services';
 import type { Application, ApplicationStatus, InterviewMode, Job } from '../../types';
 import { formatRelativeDate } from '../../utils/formatters';
 import { useToast } from '../../context/ToastContext';
-import { extractErrorMessage } from '../../api/client';
+import { buildApiUrl, extractErrorMessage } from '../../api/client';
 
 const STATUS_OPTIONS: ApplicationStatus[] = [
   'APPLIED',
@@ -43,6 +47,8 @@ export const RecruiterApplicantsPage: React.FC = () => {
 
   // Selected candidate modal
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
+  const [blindMode, setBlindMode] = useState(false);
+  const [chatApp, setChatApp] = useState<Application | null>(null);
   const [notesDraft, setNotesDraft] = useState('');
   const [statusDraft, setStatusDraft] = useState<ApplicationStatus>('UNDER_REVIEW');
 
@@ -122,7 +128,21 @@ export const RecruiterApplicantsPage: React.FC = () => {
   };
 
   return (
-    <DashboardLayout title="Applicants & Candidate Pipeline" subtitle="Screen candidates by skill match, inspect resumes, and schedule interviews.">
+    <DashboardLayout
+      title="Applicants & Candidate Pipeline"
+      subtitle="Screen candidates by skill match, inspect resumes, message applicants, and schedule interviews."
+      actions={
+        <button
+          type="button"
+          onClick={() => setBlindMode((prev) => !prev)}
+          className={blindMode ? 'btn-primary text-xs' : 'btn-secondary text-xs'}
+          title="Mask personal identity fields for merit-only screening"
+        >
+          {blindMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          {blindMode ? 'Blind Screening: ON' : 'Blind Screening: OFF'}
+        </button>
+      }
+    >
       {/* Filter Bar */}
       <div className="card-surface p-4 mb-6 grid gap-3 md:grid-cols-4">
         <div className="relative md:col-span-2">
@@ -171,14 +191,18 @@ export const RecruiterApplicantsPage: React.FC = () => {
             <div key={app.id} className="card-surface p-5 flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h3 className="font-display text-base font-bold text-slate-900">{app.candidate.fullName}</h3>
+                  <h3 className="font-display text-base font-bold text-slate-900">
+                    {blindMode ? `Candidate #APP-${app.id}` : app.candidate.fullName}
+                  </h3>
                   <MatchBadge score={app.matchScore} />
                   <ApplicationStatusBadge status={app.status} />
                 </div>
                 <p className="text-xs text-slate-500">
                   Applied for <strong className="text-slate-700">{app.jobTitle}</strong> •{' '}
-                  {app.candidate.degree || 'Graduate'} {app.candidate.university ? `@ ${app.candidate.university}` : ''} •{' '}
-                  {formatRelativeDate(app.appliedAt)}
+                  {blindMode
+                    ? `${app.candidate.experienceYears} yrs exp • Identity masked`
+                    : `${app.candidate.degree || 'Graduate'} ${app.candidate.university ? `@ ${app.candidate.university}` : ''}`}{' '}
+                  • {formatRelativeDate(app.appliedAt)}
                 </p>
                 {app.candidate.skills.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
@@ -192,14 +216,21 @@ export const RecruiterApplicantsPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {app.resumeId && (
+                {app.resumeId && !blindMode && (
                   <a
-                    href={`/api/resumes/${app.resumeId}/download`}
+                    href={buildApiUrl(`/resumes/${app.resumeId}/download`)}
                     className="btn-secondary px-3 py-1.5 text-xs"
                   >
                     <Download className="h-3.5 w-3.5" /> Resume
                   </a>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setChatApp(app)}
+                  className="btn-secondary px-3 py-1.5 text-xs"
+                >
+                  <MessageSquare className="h-3.5 w-3.5 text-indigo-600" /> Message
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -240,10 +271,12 @@ export const RecruiterApplicantsPage: React.FC = () => {
           <div className="card-surface w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5 animate-slide-up">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="font-display text-xl font-bold text-slate-900">{selectedApp.candidate.fullName}</h3>
+                <h3 className="font-display text-xl font-bold text-slate-900">
+                  {blindMode ? `Candidate #APP-${selectedApp.id} (Blind Mode)` : selectedApp.candidate.fullName}
+                </h3>
                 <p className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-                  <Mail className="h-3.5 w-3.5" /> {selectedApp.candidate.email}
-                  {selectedApp.candidate.phone && ` • ${selectedApp.candidate.phone}`}
+                  <Mail className="h-3.5 w-3.5" /> {blindMode ? 'Email hidden in Blind Screening Mode' : selectedApp.candidate.email}
+                  {!blindMode && selectedApp.candidate.phone && ` • ${selectedApp.candidate.phone}`}
                 </p>
               </div>
               <button onClick={() => setSelectedApp(null)} className="text-slate-400 hover:text-slate-700">
@@ -253,20 +286,22 @@ export const RecruiterApplicantsPage: React.FC = () => {
 
             <div className="rounded-xl bg-slate-50 p-4 text-xs space-y-1.5 text-slate-600">
               <p><strong>Headline:</strong> {selectedApp.candidate.headline || '—'}</p>
-              <p><strong>Education:</strong> {selectedApp.candidate.degree || '—'} • {selectedApp.candidate.university || '—'} {selectedApp.candidate.cgpa ? `(CGPA: ${selectedApp.candidate.cgpa})` : ''}</p>
-              <p><strong>Location &amp; Exp:</strong> {selectedApp.candidate.location || '—'} • {selectedApp.candidate.experienceYears} yrs</p>
-              <div className="flex flex-wrap gap-3 pt-1">
-                {selectedApp.candidate.githubUrl && (
-                  <a href={selectedApp.candidate.githubUrl} target="_blank" rel="noreferrer" className="text-indigo-600 font-semibold inline-flex items-center gap-1">
-                    GitHub <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-                {selectedApp.candidate.linkedinUrl && (
-                  <a href={selectedApp.candidate.linkedinUrl} target="_blank" rel="noreferrer" className="text-indigo-600 font-semibold inline-flex items-center gap-1">
-                    LinkedIn <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
+              <p><strong>Education:</strong> {blindMode ? 'Institution masked in Blind Screening Mode' : `${selectedApp.candidate.degree || '—'} • ${selectedApp.candidate.university || '—'}`} {selectedApp.candidate.cgpa ? `(CGPA: ${selectedApp.candidate.cgpa})` : ''}</p>
+              <p><strong>Location &amp; Exp:</strong> {blindMode ? `${selectedApp.candidate.experienceYears} yrs` : `${selectedApp.candidate.location || '—'} • ${selectedApp.candidate.experienceYears} yrs`}</p>
+              {!blindMode && (
+                <div className="flex flex-wrap gap-3 pt-1">
+                  {selectedApp.candidate.githubUrl && (
+                    <a href={selectedApp.candidate.githubUrl} target="_blank" rel="noreferrer" className="text-indigo-600 font-semibold inline-flex items-center gap-1">
+                      GitHub <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                  {selectedApp.candidate.linkedinUrl && (
+                    <a href={selectedApp.candidate.linkedinUrl} target="_blank" rel="noreferrer" className="text-indigo-600 font-semibold inline-flex items-center gap-1">
+                      LinkedIn <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             {selectedApp.coverLetter && (
@@ -392,6 +427,14 @@ export const RecruiterApplicantsPage: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+      {chatApp && (
+        <ApplicationChatModal
+          applicationId={chatApp.id}
+          title={blindMode ? `Candidate #APP-${chatApp.id}` : chatApp.candidate.fullName}
+          subtitle={`${chatApp.jobTitle} • Direct Message`}
+          onClose={() => setChatApp(null)}
+        />
       )}
     </DashboardLayout>
   );

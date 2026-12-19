@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, Search, ShieldAlert, Trash2, UserCheck, UserX } from 'lucide-react';
+import { CheckCircle2, RefreshCw, Search, ShieldAlert, Trash2, UserCheck, UserX } from 'lucide-react';
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { PageLoader } from '../../components/LoadingSkeleton';
 import { JobStatusBadge } from '../../components/StatusBadge';
@@ -144,7 +144,7 @@ export const AdminCompaniesPage: React.FC = () => {
   };
 
   return (
-    <DashboardLayout title="Company Directory Moderation" subtitle="Verify employer profiles across the SmartHire network.">
+    <DashboardLayout title="Company Directory Moderation" subtitle="Verify employer profiles across the NexHire network.">
       {loading ? (
         <PageLoader />
       ) : (
@@ -179,14 +179,33 @@ export const AdminJobsPage: React.FC = () => {
   const { showToast } = useToast();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
 
-  useEffect(() => {
+  const loadJobs = useCallback(() => {
+    setLoading(true);
     adminApi
       .jobs(0, 50)
       .then((res) => setJobs(res.content))
       .catch((err) => showToast(extractErrorMessage(err), 'error'))
       .finally(() => setLoading(false));
   }, [showToast]);
+
+  useEffect(() => {
+    loadJobs();
+  }, [loadJobs]);
+
+  const handleSyncLive = async () => {
+    setSyncing(true);
+    try {
+      const res = await adminApi.syncLiveJobs();
+      showToast(`${res.message} (${res.source})`, res.syncedCount > 0 ? 'success' : 'info');
+      loadJobs();
+    } catch (err) {
+      showToast(extractErrorMessage(err), 'error');
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const handleStatusChange = async (id: number, status: JobStatus) => {
     try {
@@ -210,7 +229,16 @@ export const AdminJobsPage: React.FC = () => {
   };
 
   return (
-    <DashboardLayout title="Platform Job Listings" subtitle="Pause, close, or remove job postings across all recruiters.">
+    <DashboardLayout
+      title="Platform Job Listings"
+      subtitle="Pause, close, sync live external feeds, or moderate job postings across all recruiters."
+      actions={
+        <button type="button" onClick={handleSyncLive} disabled={syncing} className="btn-primary">
+          <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
+          {syncing ? 'Syncing Live Feed...' : 'Sync Live Tech Jobs'}
+        </button>
+      }
+    >
       {loading ? (
         <PageLoader />
       ) : (

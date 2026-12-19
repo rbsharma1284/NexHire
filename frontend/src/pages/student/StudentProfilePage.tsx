@@ -16,7 +16,7 @@ import { PageLoader } from '../../components/LoadingSkeleton';
 import { studentApi } from '../../api/services';
 import type { Education, Experience, Resume, StudentProfile } from '../../types';
 import { useToast } from '../../context/ToastContext';
-import { extractErrorMessage } from '../../api/client';
+import { buildApiUrl, extractErrorMessage } from '../../api/client';
 
 export const StudentProfilePage: React.FC = () => {
   const { showToast } = useToast();
@@ -295,7 +295,7 @@ export const StudentProfilePage: React.FC = () => {
                       </button>
                     )}
                     <a
-                      href={`/api/resumes/${r.id}/download`}
+                      href={buildApiUrl(`/resumes/${r.id}/download`)}
                       className="btn-secondary px-2.5 py-1.5 text-xs"
                       title="Download"
                     >

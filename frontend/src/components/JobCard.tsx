@@ -1,11 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
   Bookmark,
   Briefcase,
   Building2,
   CheckCircle2,
   Clock,
+  ExternalLink,
   IndianRupee,
   MapPin,
 } from 'lucide-react';
@@ -85,7 +87,25 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onToggleSave, saving }) =
           <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-medium">
             {formatEnumLabel(job.workMode)}
           </span>
+          {job.externalApplyUrl && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 font-semibold text-sky-700">
+              <ExternalLink className="h-3 w-3" />
+              {job.sourceType === 'LIVE_FEED' ? 'Live Tech Feed' : 'Official Career Site'}
+            </span>
+          )}
           <MatchBadge score={job.matchPercentage} />
+          {job.eligibilityReason && (
+            <span
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-semibold ${
+                job.eligible === false
+                  ? 'border-amber-200 bg-amber-50 text-amber-800'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+              }`}
+            >
+              {job.eligible === false ? <AlertTriangle className="h-3 w-3" /> : <CheckCircle2 className="h-3 w-3" />}
+              {job.eligibilityReason}
+            </span>
+          )}
         </div>
 
         <p className="mt-3 line-clamp-2 text-sm text-slate-600 leading-relaxed">{job.description}</p>
@@ -131,7 +151,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onToggleSave, saving }) =
             </Link>
           ) : (
             <Link to={`/jobs/${job.id}`} className="btn-primary px-3.5 py-1.5 text-xs">
-              View &amp; Apply
+              {job.externalApplyUrl ? 'Match & Apply ↗' : 'View & Apply'}
             </Link>
           )}
         </div>

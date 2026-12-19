@@ -90,8 +90,8 @@ public class ResumeParserService {
         }
     }
 
-    private List<String> extractSkills(String text) {
-        if (text.isBlank()) return List.of();
+    public List<String> extractSkills(String text) {
+        if (text == null || text.isBlank()) return List.of();
         String lower = text.toLowerCase(Locale.ROOT);
         Set<String> matched = new LinkedHashSet<>();
         for (String skill : KNOWN_SKILLS) {

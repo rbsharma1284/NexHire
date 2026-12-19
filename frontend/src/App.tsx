@@ -17,6 +17,7 @@ import { StudentApplicationsPage } from './pages/student/StudentApplicationsPage
 import { StudentRecommendedPage } from './pages/student/StudentRecommendedPage';
 import { StudentSavedJobsPage } from './pages/student/StudentSavedJobsPage';
 import { StudentInterviewsPage } from './pages/student/StudentInterviewsPage';
+import { StudentAtsScannerPage } from './pages/student/StudentAtsScannerPage';
 
 import { RecruiterDashboardPage } from './pages/recruiter/RecruiterDashboardPage';
 import { RecruiterCompanyPage } from './pages/recruiter/RecruiterCompanyPage';
@@ -107,6 +108,14 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute allowedRoles={['STUDENT']}>
                   <StudentInterviewsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/ats-scanner"
+              element={
+                <ProtectedRoute allowedRoles={['STUDENT']}>
+                  <StudentAtsScannerPage />
                 </ProtectedRoute>
               }
             />

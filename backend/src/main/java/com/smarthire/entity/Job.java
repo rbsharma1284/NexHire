@@ -44,7 +44,6 @@ public class Job {
     @Column(nullable = false, length = 180)
     private String title;
 
-    @Lob
     @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String description;
 
@@ -91,6 +90,12 @@ public class Job {
     @Column(nullable = false)
     private Integer openings = 1;
 
+    @Column(name = "min_cgpa", precision = 4, scale = 2)
+    private BigDecimal minCgpa;
+
+    @Column(name = "eligible_grad_year")
+    private Integer eligibleGradYear;
+
     private LocalDate deadline;
 
     @Builder.Default
@@ -101,6 +106,16 @@ public class Job {
     @Builder.Default
     @Column(name = "views_count", nullable = false)
     private Long viewsCount = 0L;
+
+    @Column(name = "external_apply_url", length = 500)
+    private String externalApplyUrl;
+
+    @Builder.Default
+    @Column(name = "source_type", nullable = false, length = 30)
+    private String sourceType = "DIRECT";
+
+    @Column(name = "external_job_key", unique = true, length = 180)
+    private String externalJobKey;
 
     @Builder.Default
     @OneToMany(mappedBy = "job", cascade = CascadeType.ALL, orphanRemoval = true)

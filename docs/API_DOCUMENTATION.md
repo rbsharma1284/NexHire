@@ -22,7 +22,8 @@ Authentication uses JWT delivered via **HttpOnly cookies** (`smarthire_access_to
 | GET | `/api/public/stats` | Live counts of active jobs, companies, students, and applications |
 | GET | `/api/jobs` | Paginated search with `keyword`, `location`, `skill`, `workMode`, `employmentType`, `experienceLevel`, `minSalary`, `sortBy` |
 | GET | `/api/jobs/featured` | Top 6 active job listings |
-| GET | `/api/jobs/{id}` | Job details (increments views, logs recently viewed for students, returns match breakdown) |
+| GET | `/api/jobs/{id}` | Job details (increments views, logs recently viewed for students, returns match & campus eligibility breakdown) |
+| GET | `/api/jobs/{id}/interview-prep` | Role-specific technical/behavioral interview questions & prep checklist |
 | GET | `/api/companies/top` | Top verified companies |
 | GET | `/api/skills?q=` | Search normalized skill taxonomy |
 
@@ -40,6 +41,7 @@ Authentication uses JWT delivered via **HttpOnly cookies** (`smarthire_access_to
 | GET | `/api/student/recently-viewed` | Recently viewed jobs |
 | POST / GET | `/api/student/applications` | Submit application (duplicate-guarded) or list my applications |
 | GET | `/api/student/interviews` | List scheduled interviews |
+| POST | `/api/student/ats-analyze` | Scan resume or custom text against a target job description for ATS score & missing keywords |
 
 ## 4. Recruiter Endpoints (`/api/recruiter` — `ROLE_RECRUITER`)
 | Method | Endpoint | Description |
@@ -71,3 +73,4 @@ Authentication uses JWT delivered via **HttpOnly cookies** (`smarthire_access_to
 | PATCH | `/api/notifications/{id}/read` & `/read-all` | Mark notification(s) as read |
 | GET | `/api/resumes/{id}/download` | Download resume PDF/DOCX (owner, hiring recruiter, or admin) |
 | POST | `/api/reports` | Report job, company, or user |
+| GET / POST | `/api/applications/{id}/messages` | Read or send in-app messages between the hiring recruiter and candidate |

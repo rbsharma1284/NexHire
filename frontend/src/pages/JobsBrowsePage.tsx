@@ -62,7 +62,10 @@ export const JobsBrowsePage: React.FC = () => {
   }, [keyword, location, skill, workMode, employmentType, experienceLevel, minSalary, sortBy, showToast]);
 
   useEffect(() => {
-    loadJobs(page);
+    const timer = setTimeout(() => {
+      loadJobs(page);
+    }, 300);
+    return () => clearTimeout(timer);
   }, [loadJobs, page]);
 
   const applyFilters = (e: React.FormEvent) => {

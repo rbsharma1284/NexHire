@@ -1,10 +1,12 @@
 package com.smarthire.controller;
 
 import com.smarthire.dto.AdminDtos;
+import com.smarthire.dto.FeatureDtos;
 import com.smarthire.dto.NotificationDtos;
 import com.smarthire.dto.PageResponse;
 import com.smarthire.security.SecurityUtils;
 import com.smarthire.service.AdminService;
+import com.smarthire.service.ApplicationMessageService;
 import com.smarthire.service.NotificationService;
 import com.smarthire.service.StudentService;
 import jakarta.validation.Valid;
@@ -16,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -25,6 +28,7 @@ public class SharedController {
     private final NotificationService notificationService;
     private final StudentService studentService;
     private final AdminService adminService;
+    private final ApplicationMessageService applicationMessageService;
 
     @GetMapping("/api/notifications")
     public ResponseEntity<PageResponse<NotificationDtos.NotificationDto>> getMyNotifications(
@@ -71,5 +75,23 @@ public class SharedController {
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(adminService.createReport(SecurityUtils.requireCurrentUserId(), request));
+    }
+
+    @GetMapping("/api/applications/{applicationId}/messages")
+    public ResponseEntity<List<FeatureDtos.ApplicationMessageDto>> getApplicationMessages(
+            @PathVariable Long applicationId
+    ) {
+        var current = SecurityUtils.requireCurrentUser();
+        return ResponseEntity.ok(applicationMessageService.getMessages(applicationId, current.getId(), current.getRole()));
+    }
+
+    @PostMapping("/api/applications/{applicationId}/messages")
+    public ResponseEntity<FeatureDtos.ApplicationMessageDto> sendApplicationMessage(
+            @PathVariable Long applicationId,
+            @Valid @RequestBody FeatureDtos.SendMessageRequest request
+    ) {
+        var current = SecurityUtils.requireCurrentUser();
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(applicationMessageService.sendMessage(applicationId, current.getId(), current.getRole(), request));
     }
 }

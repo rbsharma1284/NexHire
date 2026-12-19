@@ -65,10 +65,13 @@ public class JobService {
             if (keyword != null && !keyword.isBlank()) {
                 String pattern = "%" + keyword.trim().toLowerCase(Locale.ROOT) + "%";
                 Join<Job, Company> companyJoin = root.join("company", JoinType.LEFT);
+                Join<Job, JobSkill> kwJobSkillJoin = root.join("jobSkills", JoinType.LEFT);
+                Join<JobSkill, Skill> kwSkillJoin = kwJobSkillJoin.join("skill", JoinType.LEFT);
                 predicates.add(cb.or(
                         cb.like(cb.lower(root.get("title")), pattern),
                         cb.like(cb.lower(root.get("description")), pattern),
-                        cb.like(cb.lower(companyJoin.get("name")), pattern)
+                        cb.like(cb.lower(companyJoin.get("name")), pattern),
+                        cb.like(cb.lower(kwSkillJoin.get("name")), pattern)
                 ));
             }
 
@@ -215,8 +218,12 @@ public class JobService {
                 .salaryMax(req.salaryMax())
                 .currency(req.currency() != null && !req.currency().isBlank() ? req.currency().trim() : "INR")
                 .openings(req.openings() != null && req.openings() > 0 ? req.openings() : 1)
+                .minCgpa(req.minCgpa())
+                .eligibleGradYear(req.eligibleGradYear())
                 .deadline(req.deadline())
                 .status(req.status() != null ? req.status() : JobStatus.ACTIVE)
+                .externalApplyUrl(req.externalApplyUrl() != null && !req.externalApplyUrl().isBlank() ? req.externalApplyUrl().trim() : null)
+                .sourceType(req.externalApplyUrl() != null && !req.externalApplyUrl().isBlank() ? "EXTERNAL_LINK" : "DIRECT")
                 .viewsCount(0L)
                 .build();
 
@@ -250,8 +257,15 @@ public class JobService {
         job.setSalaryMax(req.salaryMax());
         if (req.currency() != null && !req.currency().isBlank()) job.setCurrency(req.currency().trim());
         if (req.openings() != null && req.openings() > 0) job.setOpenings(req.openings());
+        job.setMinCgpa(req.minCgpa());
+        job.setEligibleGradYear(req.eligibleGradYear());
         job.setDeadline(req.deadline());
         if (req.status() != null) job.setStatus(req.status());
+        String cleanUrl = (req.externalApplyUrl() != null && !req.externalApplyUrl().isBlank()) ? req.externalApplyUrl().trim() : null;
+        job.setExternalApplyUrl(cleanUrl);
+        if (!"LIVE_FEED".equals(job.getSourceType()) && !"MNC_PORTAL".equals(job.getSourceType())) {
+            job.setSourceType(cleanUrl != null ? "EXTERNAL_LINK" : "DIRECT");
+        }
 
         if (req.skills() != null) {
             job.getJobSkills().clear();
@@ -311,9 +325,12 @@ public class JobService {
     public JobDtos.JobDto enrichJobDto(Job job, StudentProfile student) {
         long applicantsCount = applicationRepository.countByJobId(job.getId());
         long companyActiveJobs = jobRepository.countByCompanyIdAndStatus(job.getCompany().getId(), JobStatus.ACTIVE);
+        JobMatchService.EligibilityResult eligibility = jobMatchService.computeEligibility(job, student);
 
         if (student == null) {
-            return mapper.toJobDto(job, applicantsCount, companyActiveJobs, null, List.of(), List.of(), false, false);
+            return mapper.toJobDto(
+                    job, applicantsCount, companyActiveJobs, null, List.of(), List.of(),
+                    eligibility.eligible(), eligibility.reason(), false, false);
         }
 
         JobMatchService.MatchBreakdown match = jobMatchService.computeMatch(student, job);
@@ -327,6 +344,8 @@ public class JobService {
                 match.matchPercentage(),
                 match.matchedSkills(),
                 match.missingSkills(),
+                eligibility.eligible(),
+                eligibility.reason(),
                 saved,
                 applied
         );

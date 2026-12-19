@@ -323,12 +323,14 @@ public class StudentService {
 
     private JobDtos.JobDto toStudentJobDto(Job job, StudentProfile profile) {
         JobMatchService.MatchBreakdown match = jobMatchService.computeMatch(profile, job);
+        JobMatchService.EligibilityResult eligibility = jobMatchService.computeEligibility(job, profile);
         long applicantsCount = applicationRepository.countByJobId(job.getId());
         long companyActiveJobs = jobRepository.countByCompanyIdAndStatus(job.getCompany().getId(), JobStatus.ACTIVE);
         boolean saved = savedJobRepository.existsByStudentProfileIdAndJobId(profile.getId(), job.getId());
         boolean applied = applicationRepository.existsByJobIdAndStudentProfileId(job.getId(), profile.getId());
         return mapper.toJobDto(job, applicantsCount, companyActiveJobs,
-                match.matchPercentage(), match.matchedSkills(), match.missingSkills(), saved, applied);
+                match.matchPercentage(), match.matchedSkills(), match.missingSkills(),
+                eligibility.eligible(), eligibility.reason(), saved, applied);
     }
 
     private int calculateCompletion(StudentProfile p, long resumeCount) {

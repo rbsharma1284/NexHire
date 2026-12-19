@@ -3,6 +3,7 @@ package com.smarthire.config;
 import com.smarthire.entity.*;
 import com.smarthire.entity.enums.*;
 import com.smarthire.repository.*;
+import com.smarthire.service.ExternalJobSyncService;
 import com.smarthire.service.SkillService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -33,12 +34,14 @@ public class DataSeeder implements CommandLineRunner {
     private final NotificationRepository notificationRepository;
     private final ReportedContentRepository reportedContentRepository;
     private final SkillService skillService;
+    private final ExternalJobSyncService externalJobSyncService;
     private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
     public void run(String... args) {
         if (userRepository.count() > 0) {
+            externalJobSyncService.ensureMncDirectorySeeded();
             return;
         }
 
@@ -226,6 +229,7 @@ public class DataSeeder implements CommandLineRunner {
                 "Proficiency in Java 21, Spring Boot, Spring Security, MySQL, and Git; Strong fundamentals in OOP and data structures.",
                 "Bengaluru, India", WorkMode.HYBRID, EmploymentType.FULL_TIME, ExperienceLevel.FRESHER,
                 0, 2, new BigDecimal("700000"), new BigDecimal("1200000"), 4,
+                new BigDecimal("7.50"), 2026,
                 List.of("Java", "Spring Boot", "MySQL", "REST API", "Docker", "Git"));
 
         Job job2 = createJobWithSkills(rec1, novaTech,
@@ -235,6 +239,7 @@ public class DataSeeder implements CommandLineRunner {
                 "Final-year MCA / B.Tech students with hands-on React, TypeScript, Java, or Spring Boot projects.",
                 "Remote", WorkMode.REMOTE, EmploymentType.INTERNSHIP, ExperienceLevel.FRESHER,
                 0, 1, new BigDecimal("360000"), new BigDecimal("540000"), 6,
+                new BigDecimal("7.00"), 2026,
                 List.of("React", "TypeScript", "Java", "Spring Boot", "Tailwind CSS", "MySQL"));
 
         Job job3 = createJobWithSkills(rec2, finPulse,
@@ -244,6 +249,7 @@ public class DataSeeder implements CommandLineRunner {
                 "Strong JavaScript/TypeScript mastery, React hooks, REST API integration, and keen eye for design.",
                 "Hyderabad, India", WorkMode.HYBRID, EmploymentType.FULL_TIME, ExperienceLevel.JUNIOR,
                 1, 3, new BigDecimal("900000"), new BigDecimal("1500000"), 2,
+                null, null,
                 List.of("React", "TypeScript", "Tailwind CSS", "JavaScript", "REST API", "Figma"));
 
         Job job4 = createJobWithSkills(rec2, skyScale,
@@ -253,6 +259,7 @@ public class DataSeeder implements CommandLineRunner {
                 "Strong Python, Pandas, Machine Learning, and SQL skills.",
                 "Pune, India", WorkMode.ONSITE, EmploymentType.INTERNSHIP, ExperienceLevel.FRESHER,
                 0, 1, new BigDecimal("420000"), new BigDecimal("600000"), 3,
+                new BigDecimal("8.00"), 2026,
                 List.of("Python", "Machine Learning", "SQL", "Pandas", "TensorFlow"));
 
         Job job5 = createJobWithSkills(rec1, orbitCloud,
@@ -262,6 +269,7 @@ public class DataSeeder implements CommandLineRunner {
                 "Experience with Linux, Docker, AWS, Git, and CI/CD pipelines.",
                 "Gurugram, India", WorkMode.HYBRID, EmploymentType.FULL_TIME, ExperienceLevel.JUNIOR,
                 1, 3, new BigDecimal("1000000"), new BigDecimal("1600000"), 2,
+                null, null,
                 List.of("AWS", "Docker", "Kubernetes", "CI/CD", "Linux", "Git"));
 
         Job job6 = createJobWithSkills(rec2, finPulse,
@@ -271,6 +279,7 @@ public class DataSeeder implements CommandLineRunner {
                 "2+ years in Java, Spring Boot, MySQL, Docker, and distributed systems.",
                 "Bengaluru, India", WorkMode.ONSITE, EmploymentType.FULL_TIME, ExperienceLevel.MID,
                 2, 5, new BigDecimal("1600000"), new BigDecimal("2400000"), 2,
+                null, null,
                 List.of("Java", "Spring Boot", "MySQL", "Microservices", "Docker", "AWS"));
 
         // 6. Sample application, interview, saved job, notifications
@@ -334,6 +343,8 @@ public class DataSeeder implements CommandLineRunner {
                 .details("Listing mentions 4.2-6.0 LPA annualized; please confirm monthly internship stipend breakdown.")
                 .status(ReportStatus.OPEN)
                 .build());
+
+        externalJobSyncService.ensureMncDirectorySeeded();
     }
 
     private Job createJobWithSkills(
@@ -341,6 +352,7 @@ public class DataSeeder implements CommandLineRunner {
             String resp, String reqs, String location, WorkMode workMode,
             EmploymentType empType, ExperienceLevel expLevel,
             int minExp, int maxExp, BigDecimal salMin, BigDecimal salMax, int openings,
+            BigDecimal minCgpa, Integer eligibleGradYear,
             List<String> skillNames
     ) {
         Job job = Job.builder()
@@ -360,6 +372,8 @@ public class DataSeeder implements CommandLineRunner {
                 .salaryMax(salMax)
                 .currency("INR")
                 .openings(openings)
+                .minCgpa(minCgpa)
+                .eligibleGradYear(eligibleGradYear)
                 .deadline(LocalDate.now().plusDays(45))
                 .status(JobStatus.ACTIVE)
                 .viewsCount(42L)

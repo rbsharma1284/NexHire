@@ -2,13 +2,16 @@ import { apiClient } from './client';
 import type {
   AdminDashboard,
   Application,
+  ApplicationMessage,
   ApplicationStatus,
+  AtsAnalysis,
   AuthResponse,
   Company,
   EmploymentType,
   ExperienceLevel,
   Interview,
   InterviewMode,
+  InterviewPrep,
   InterviewStatus,
   Job,
   JobSkill,
@@ -78,6 +81,7 @@ export const jobsApi = {
   },
   featured: () => apiClient.get<Job[]>('/jobs/featured').then((r) => r.data),
   getById: (id: number | string) => apiClient.get<Job>(`/jobs/${id}`).then((r) => r.data),
+  interviewPrep: (id: number | string) => apiClient.get<InterviewPrep>(`/jobs/${id}/interview-prep`).then((r) => r.data),
 };
 
 export const studentApi = {
@@ -111,6 +115,15 @@ export const studentApi = {
     apiClient.get<PageResponse<Application>>('/student/applications', { params: { page, size } }).then((r) => r.data),
   interviews: (page = 0, size = 12) =>
     apiClient.get<PageResponse<Interview>>('/student/interviews', { params: { page, size } }).then((r) => r.data),
+  analyzeAts: (payload: { jobId: number; resumeId?: number | null; customResumeText?: string }) =>
+    apiClient.post<AtsAnalysis>('/student/ats-analyze', payload).then((r) => r.data),
+};
+
+export const messagesApi = {
+  list: (applicationId: number) =>
+    apiClient.get<ApplicationMessage[]>(`/applications/${applicationId}/messages`).then((r) => r.data),
+  send: (applicationId: number, content: string) =>
+    apiClient.post<ApplicationMessage>(`/applications/${applicationId}/messages`, { content }).then((r) => r.data),
 };
 
 export interface JobUpsertPayload {
@@ -128,8 +141,11 @@ export interface JobUpsertPayload {
   salaryMax?: number | null;
   currency?: string;
   openings?: number;
+  minCgpa?: number | null;
+  eligibleGradYear?: number | null;
   deadline?: string | null;
   status?: JobStatus;
+  externalApplyUrl?: string | null;
   skills: JobSkill[];
 }
 
@@ -237,6 +253,10 @@ export const adminApi = {
     apiClient.patch<Company>(`/admin/companies/${id}/toggle-verify`).then((r) => r.data),
   jobs: (page = 0, size = 12) =>
     apiClient.get<PageResponse<Job>>('/admin/jobs', { params: { page, size } }).then((r) => r.data),
+  syncLiveJobs: () =>
+    apiClient
+      .post<{ syncedCount: number; skippedDuplicates: number; source: string; message: string }>('/admin/jobs/sync-live')
+      .then((r) => r.data),
   updateJobStatus: (id: number, status: JobStatus) =>
     apiClient.patch<Job>(`/admin/jobs/${id}/status`, null, { params: { status } }).then((r) => r.data),
   deleteJob: (id: number) => apiClient.delete(`/admin/jobs/${id}`).then((r) => r.data),

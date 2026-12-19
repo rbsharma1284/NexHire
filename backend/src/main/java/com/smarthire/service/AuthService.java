@@ -57,6 +57,9 @@ public class AuthService {
     @Value("${app.jwt.cookie-secure:false}")
     private boolean cookieSecure;
 
+    @Value("${app.jwt.cookie-same-site:Lax}")
+    private String cookieSameSite;
+
     @Transactional
     public AuthDtos.AuthResponse register(AuthDtos.RegisterRequest req, HttpServletResponse response) {
         if (req.role() == Role.ADMIN) {
@@ -192,7 +195,7 @@ public class AuthService {
                 .secure(cookieSecure)
                 .path("/")
                 .maxAge(maxAgeSeconds)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
@@ -203,7 +206,7 @@ public class AuthService {
                 .secure(cookieSecure)
                 .path("/")
                 .maxAge(0)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }

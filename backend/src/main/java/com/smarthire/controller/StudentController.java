@@ -3,6 +3,7 @@ package com.smarthire.controller;
 import com.smarthire.dto.*;
 import com.smarthire.security.SecurityUtils;
 import com.smarthire.service.ApplicationService;
+import com.smarthire.service.AtsAnalyzerService;
 import com.smarthire.service.InterviewService;
 import com.smarthire.service.JobService;
 import com.smarthire.service.StudentService;
@@ -28,6 +29,7 @@ public class StudentController {
     private final JobService jobService;
     private final ApplicationService applicationService;
     private final InterviewService interviewService;
+    private final AtsAnalyzerService atsAnalyzerService;
 
     @GetMapping("/dashboard")
     public ResponseEntity<StudentDtos.StudentDashboardDto> getDashboard() {
@@ -122,5 +124,12 @@ public class StudentController {
             @RequestParam(defaultValue = "12") int size
     ) {
         return ResponseEntity.ok(interviewService.getStudentInterviews(SecurityUtils.requireCurrentUserId(), page, size));
+    }
+
+    @PostMapping("/ats-analyze")
+    public ResponseEntity<FeatureDtos.AtsAnalysisResponse> analyzeAts(
+            @Valid @RequestBody FeatureDtos.AtsAnalyzeRequest request
+    ) {
+        return ResponseEntity.ok(atsAnalyzerService.analyze(SecurityUtils.requireCurrentUserId(), request));
     }
 }

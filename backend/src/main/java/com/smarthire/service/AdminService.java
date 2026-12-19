@@ -154,7 +154,7 @@ public class AdminService {
                 j,
                 applicationRepository.countByJobId(j.getId()),
                 jobRepository.countByCompanyIdAndStatus(j.getCompany().getId(), JobStatus.ACTIVE),
-                null, List.of(), List.of(), false, false
+                null, List.of(), List.of(), true, null, false, false
         ));
     }
 
@@ -168,7 +168,7 @@ public class AdminService {
                 saved,
                 applicationRepository.countByJobId(saved.getId()),
                 jobRepository.countByCompanyIdAndStatus(saved.getCompany().getId(), JobStatus.ACTIVE),
-                null, List.of(), List.of(), false, false
+                null, List.of(), List.of(), true, null, false, false
         );
     }
 

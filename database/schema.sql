@@ -156,11 +156,17 @@ CREATE TABLE IF NOT EXISTS jobs (
     salary_max DECIMAL(12,2) NULL,
     currency VARCHAR(10) NOT NULL DEFAULT 'INR',
     openings INT NOT NULL DEFAULT 1,
+    min_cgpa DECIMAL(4,2) NULL,
+    eligible_grad_year INT NULL,
     deadline DATE NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
     views_count BIGINT NOT NULL DEFAULT 0,
+    external_apply_url VARCHAR(500) NULL,
+    source_type VARCHAR(30) NOT NULL DEFAULT 'DIRECT',
+    external_job_key VARCHAR(180) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uk_jobs_external_key UNIQUE (external_job_key),
     CONSTRAINT fk_job_recruiter FOREIGN KEY (recruiter_profile_id) REFERENCES recruiter_profiles(id) ON DELETE CASCADE,
     CONSTRAINT fk_job_company FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
     INDEX idx_jobs_search (status, employment_type, work_mode, experience_level),
@@ -261,4 +267,15 @@ CREATE TABLE IF NOT EXISTS reported_contents (
     resolved_at DATETIME NULL,
     CONSTRAINT fk_report_user FOREIGN KEY (reporter_user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_report_status (status)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS application_messages (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    application_id BIGINT NOT NULL,
+    sender_user_id BIGINT NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_app_msg_application FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE,
+    CONSTRAINT fk_app_msg_sender FOREIGN KEY (sender_user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_app_msg_app_created (application_id, created_at)
 ) ENGINE=InnoDB;

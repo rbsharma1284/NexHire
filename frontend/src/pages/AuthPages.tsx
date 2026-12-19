@@ -78,7 +78,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode, defaultRole }) => {
               companyName: role === 'RECRUITER' ? companyName : undefined,
               designation: role === 'RECRUITER' ? designation : undefined,
             });
-      showToast(`Welcome${mode === 'register' ? ' to SmartHire' : ' back'}, ${user.fullName}!`, 'success');
+      showToast(`Welcome${mode === 'register' ? ' to NexHire' : ' back'}, ${user.fullName}!`, 'success');
       redirectByRole(user.role);
     } catch (err) {
       setErrorMsg(extractErrorMessage(err, 'Authentication failed. Please check your credentials.'));
@@ -114,8 +114,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode, defaultRole }) => {
               {defaultRole === 'ADMIN'
                 ? 'Admin Security Console'
                 : mode === 'login'
-                ? 'Sign in to SmartHire'
-                : 'Create your SmartHire account'}
+                ? 'Sign in to NexHire'
+                : 'Create your NexHire account'}
             </h1>
             <p className="mt-1.5 text-sm text-slate-500">
               {defaultRole === 'ADMIN'

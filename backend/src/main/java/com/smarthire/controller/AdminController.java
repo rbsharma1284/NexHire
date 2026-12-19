@@ -6,6 +6,7 @@ import com.smarthire.entity.enums.ReportStatus;
 import com.smarthire.entity.enums.Role;
 import com.smarthire.security.SecurityUtils;
 import com.smarthire.service.AdminService;
+import com.smarthire.service.ExternalJobSyncService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import java.util.Map;
 public class AdminController {
 
     private final AdminService adminService;
+    private final ExternalJobSyncService externalJobSyncService;
 
     @GetMapping("/dashboard")
     public ResponseEntity<AdminDtos.AdminDashboardDto> getDashboard() {
@@ -62,6 +64,11 @@ public class AdminController {
             @RequestParam(defaultValue = "12") int size
     ) {
         return ResponseEntity.ok(adminService.listAllJobs(page, size));
+    }
+
+    @PostMapping("/jobs/sync-live")
+    public ResponseEntity<ExternalJobSyncService.SyncResult> syncLivePublicJobs() {
+        return ResponseEntity.ok(externalJobSyncService.syncLivePublicJobs());
     }
 
     @PatchMapping("/jobs/{id}/status")

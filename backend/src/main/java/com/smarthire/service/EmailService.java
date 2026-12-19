@@ -90,7 +90,7 @@ public class EmailService {
         if (payload.companyHrEmail() == null || payload.companyHrEmail().isBlank()) {
             return;
         }
-        String subject = String.format("[SmartHire] New Application: %s for %s (%d%% Match)",
+        String subject = String.format("[NexHire] New Application: %s for %s (%d%% Match)",
                 payload.candidateName(), payload.jobTitle(), payload.matchScore());
 
         String skillsHtml = payload.skills() == null || payload.skills().isEmpty()
@@ -100,7 +100,7 @@ public class EmailService {
         String html = """
                 <div style="font-family:Inter,Arial,sans-serif;max-width:620px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
                   <div style="background:#0f172a;color:#ffffff;padding:20px 24px;">
-                    <h2 style="margin:0;font-size:18px;">SmartHire • Candidate Application</h2>
+                    <h2 style="margin:0;font-size:18px;">NexHire • Candidate Application</h2>
                     <p style="margin:4px 0 0;color:#c7d2fe;font-size:13px;">%s — %s</p>
                   </div>
                   <div style="padding:24px;color:#1e293b;font-size:14px;line-height:1.6;">
@@ -114,7 +114,7 @@ public class EmailService {
                       <tr><td style="padding:8px 12px;font-weight:600;color:#475569;">Skills</td><td style="padding:8px 12px;">%s</td></tr>
                     </table>
                     %s
-                    <p style="margin-top:16px;font-size:12px;color:#64748b;">Log in to your SmartHire Recruiter Dashboard to shortlist, add notes, or schedule an interview.</p>
+                    <p style="margin-top:16px;font-size:12px;color:#64748b;">Log in to your NexHire Recruiter Dashboard to shortlist, add notes, or schedule an interview.</p>
                   </div>
                 </div>
                 """.formatted(
@@ -151,12 +151,12 @@ public class EmailService {
         String html = """
                 <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
                   <div style="background:#4f46e5;color:#ffffff;padding:20px 24px;">
-                    <h2 style="margin:0;font-size:18px;">SmartHire • Application Confirmed</h2>
+                    <h2 style="margin:0;font-size:18px;">NexHire • Application Confirmed</h2>
                   </div>
                   <div style="padding:24px;color:#1e293b;font-size:14px;line-height:1.6;">
                     <p>Hi <strong>%s</strong>,</p>
                     <p>Your application for <strong>%s</strong> at <strong>%s</strong> has been submitted successfully (Skill Match: <strong>%d%%</strong>).</p>
-                    <p>You can track real-time status updates in your SmartHire Student Dashboard.</p>
+                    <p>You can track real-time status updates in your NexHire Student Dashboard.</p>
                   </div>
                 </div>
                 """.formatted(
@@ -176,7 +176,7 @@ public class EmailService {
         String html = """
                 <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
                   <div style="background:#0f172a;color:#ffffff;padding:20px 24px;">
-                    <h2 style="margin:0;font-size:18px;">SmartHire • Application Status Update</h2>
+                    <h2 style="margin:0;font-size:18px;">NexHire • Application Status Update</h2>
                   </div>
                   <div style="padding:24px;color:#1e293b;font-size:14px;line-height:1.6;">
                     <p>Hi <strong>%s</strong>,</p>
@@ -204,12 +204,12 @@ public class EmailService {
                 payload.jobTitle(), payload.companyName(), payload.scheduledDate());
         String locationLine = (payload.meetingLink() != null && !payload.meetingLink().isBlank())
                 ? "<p><strong>Meeting Link:</strong> <a href=\"" + esc(payload.meetingLink()) + "\">" + esc(payload.meetingLink()) + "</a></p>"
-                : "<p><strong>Location:</strong> " + esc(nonEmpty(payload.locationAddress(), "Details in SmartHire portal")) + "</p>";
+                : "<p><strong>Location:</strong> " + esc(nonEmpty(payload.locationAddress(), "Details in NexHire portal")) + "</p>";
 
         String html = """
                 <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
                   <div style="background:#4f46e5;color:#ffffff;padding:20px 24px;">
-                    <h2 style="margin:0;font-size:18px;">SmartHire • Interview Invitation</h2>
+                    <h2 style="margin:0;font-size:18px;">NexHire • Interview Invitation</h2>
                   </div>
                   <div style="padding:24px;color:#1e293b;font-size:14px;line-height:1.6;">
                     <p>Hi <strong>%s</strong>,</p>
@@ -246,11 +246,11 @@ public class EmailService {
         }
         String html = """
                 <div style="font-family:Inter,Arial,sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:10px;">
-                  <h2 style="color:#4f46e5;margin-top:0;">SmartHire SMTP Test Successful</h2>
-                  <p>Your SmartHire backend is connected to SMTP and ready to deliver candidate applications, resumes, and interview invites.</p>
+                  <h2 style="color:#4f46e5;margin-top:0;">NexHire SMTP Test Successful</h2>
+                  <p>Your NexHire backend is connected to SMTP and ready to deliver candidate applications, resumes, and interview invites.</p>
                 </div>
                 """;
-        return sendMimeEmailInternal(recipientEmail, "[SmartHire] SMTP Configuration Verified", html, null, null);
+        return sendMimeEmailInternal(recipientEmail, "[NexHire] SMTP Configuration Verified", html, null, null);
     }
 
     private void sendMimeEmail(String to, String subject, String html, String attachmentName, String attachmentPath) {

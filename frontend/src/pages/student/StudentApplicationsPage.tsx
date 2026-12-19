@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, FileCheck2 } from 'lucide-react';
+import { ExternalLink, FileCheck2, MessageSquare } from 'lucide-react';
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { PageLoader } from '../../components/LoadingSkeleton';
 import { EmptyState } from '../../components/EmptyState';
+import { ApplicationChatModal } from '../../components/ApplicationChatModal';
 import { ApplicationStatusBadge, MatchBadge } from '../../components/StatusBadge';
 import { studentApi } from '../../api/services';
 import type { Application } from '../../types';
@@ -17,6 +18,7 @@ export const StudentApplicationsPage: React.FC = () => {
   const { showToast } = useToast();
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
+  const [chatApp, setChatApp] = useState<Application | null>(null);
 
   useEffect(() => {
     studentApi
@@ -42,7 +44,7 @@ export const StudentApplicationsPage: React.FC = () => {
         <EmptyState
           icon={FileCheck2}
           title="No applications submitted yet"
-          description="Browse open roles and apply in one click with your parsed SmartHire resume."
+          description="Browse open roles and apply in one click with your parsed NexHire resume."
           action={
             <Link to="/jobs" className="btn-primary">
               Browse Openings
@@ -68,7 +70,16 @@ export const StudentApplicationsPage: React.FC = () => {
                       {app.companyName} • {app.jobLocation} • Applied {formatRelativeDate(app.appliedAt)}
                     </p>
                   </div>
-                  <ApplicationStatusBadge status={app.status} />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setChatApp(app)}
+                      className="btn-secondary px-3 py-1.5 text-xs"
+                    >
+                      <MessageSquare className="h-3.5 w-3.5 text-indigo-600" /> Message Recruiter
+                    </button>
+                    <ApplicationStatusBadge status={app.status} />
+                  </div>
                 </div>
 
                 {/* Progress Stepper */}
@@ -102,6 +113,15 @@ export const StudentApplicationsPage: React.FC = () => {
             );
           })}
         </div>
+      )}
+
+      {chatApp && (
+        <ApplicationChatModal
+          applicationId={chatApp.id}
+          title={`${chatApp.jobTitle}`}
+          subtitle={`Chat with ${chatApp.companyName} hiring team`}
+          onClose={() => setChatApp(null)}
+        />
       )}
     </DashboardLayout>
   );

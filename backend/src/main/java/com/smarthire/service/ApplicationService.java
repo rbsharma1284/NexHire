@@ -70,13 +70,16 @@ public class ApplicationService {
                 .matchScore(matchScore)
                 .build());
 
-        notificationService.createNotification(
-                job.getRecruiterProfile().getUser(),
-                "New Candidate Application",
-                student.getUser().getFullName() + " applied for " + job.getTitle() + " (" + matchScore + "% skill match).",
-                NotificationType.APPLICATION_UPDATE,
-                app.getId()
-        );
+        boolean isExternalTracked = job.getExternalApplyUrl() != null && !job.getExternalApplyUrl().isBlank();
+        if (!isExternalTracked) {
+            notificationService.createNotification(
+                    job.getRecruiterProfile().getUser(),
+                    "New Candidate Application",
+                    student.getUser().getFullName() + " applied for " + job.getTitle() + " (" + matchScore + "% skill match).",
+                    NotificationType.APPLICATION_UPDATE,
+                    app.getId()
+            );
+        }
 
         String targetHrEmail = (job.getCompany().getHrEmail() != null && !job.getCompany().getHrEmail().isBlank())
                 ? job.getCompany().getHrEmail()
@@ -98,7 +101,9 @@ public class ApplicationService {
                 resume != null ? resume.getFileName() : null,
                 resume != null ? resume.getStoragePath() : null
         );
-        emailService.sendApplicationToCompany(emailPayload);
+        if (!isExternalTracked) {
+            emailService.sendApplicationToCompany(emailPayload);
+        }
         emailService.sendApplicationConfirmationToStudent(emailPayload);
 
         return mapper.toApplicationDto(app);

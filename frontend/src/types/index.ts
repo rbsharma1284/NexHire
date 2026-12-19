@@ -79,10 +79,14 @@ export interface Job {
   salaryMax?: number;
   currency: string;
   openings: number;
+  minCgpa?: number | null;
+  eligibleGradYear?: number | null;
   deadline?: string;
   status: JobStatus;
   viewsCount: number;
   applicantsCount: number;
+  externalApplyUrl?: string | null;
+  sourceType?: string;
   company: Company;
   recruiterId: number;
   recruiterName: string;
@@ -90,6 +94,8 @@ export interface Job {
   matchPercentage?: number | null;
   matchedSkills: string[];
   missingSkills: string[];
+  eligible?: boolean | null;
+  eligibilityReason?: string | null;
   saved: boolean;
   applied: boolean;
   createdAt: string;
@@ -314,4 +320,45 @@ export interface ReportedContent {
   adminNotes?: string;
   createdAt: string;
   resolvedAt?: string;
+}
+
+export interface AtsAnalysis {
+  jobId: number;
+  jobTitle: string;
+  companyName: string;
+  resumeName: string;
+  atsScore: number;
+  keywordMatchRate: number;
+  wordCount: number;
+  hasQuantifiedImpact: boolean;
+  hasActionVerbs: boolean;
+  matchedKeywords: string[];
+  missingKeywords: string[];
+  suggestions: string[];
+}
+
+export interface PrepQuestion {
+  category: string;
+  topic: string;
+  question: string;
+  hint: string;
+}
+
+export interface InterviewPrep {
+  jobId: number;
+  jobTitle: string;
+  companyName: string;
+  focusTopics: string[];
+  questions: PrepQuestion[];
+  checklist: string[];
+}
+
+export interface ApplicationMessage {
+  id: number;
+  applicationId: number;
+  senderUserId: number;
+  senderName: string;
+  senderRole: Role;
+  content: string;
+  createdAt: string;
 }

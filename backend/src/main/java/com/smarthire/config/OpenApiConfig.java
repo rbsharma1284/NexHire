@@ -16,10 +16,10 @@ public class OpenApiConfig {
     public OpenAPI smartHireOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("SmartHire – Smart Recruitment & Job Portal API")
+                        .title("NexHire — Next-gen talent intelligence API")
                         .version("1.0.0")
-                        .description("REST API for SmartHire connecting students, recruiters, and admins.")
-                        .contact(new Contact().name("SmartHire Engineering")))
+                        .description("REST API for NexHire connecting students, recruiters, and admins.")
+                        .contact(new Contact().name("NexHire Engineering")))
                 .addSecurityItem(new SecurityRequirement().addList("BearerAuth"))
                 .components(new Components().addSecuritySchemes("BearerAuth",
                         new SecurityScheme()

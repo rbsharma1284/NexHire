@@ -155,7 +155,8 @@ class SmartHireWorkflowIntegrationTest {
                 ExperienceLevel.FRESHER,
                 0, 2,
                 new BigDecimal("800000"), new BigDecimal("1200000"),
-                "INR", 2, LocalDate.now().plusDays(30), JobStatus.ACTIVE,
+                "INR", 2, new BigDecimal("7.50"), 2026, LocalDate.now().plusDays(30), JobStatus.ACTIVE,
+                null,
                 List.of(
                         new JobDtos.JobSkillDto("Java", true),
                         new JobDtos.JobSkillDto("Spring Boot", true),
@@ -171,6 +172,11 @@ class SmartHireWorkflowIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn();
         long jobId = objectMapper.readTree(jobRes.getResponse().getContentAsString()).get("id").asLong();
+
+        // Public keyword search across title, description, company, and skills
+        mockMvc.perform(get("/api/jobs").param("keyword", "Spring"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1));
 
         // Student views recommended jobs -> expects transparent matchPercentage > 0
         mockMvc.perform(get("/api/student/recommended-jobs")
@@ -238,6 +244,61 @@ class SmartHireWorkflowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activeJobs").value(1))
                 .andExpect(jsonPath("$.totalApplications").value(1));
+
+        // 9. Recruiter posts an External Career Site job & Student tracks it
+        var extJobReq = new JobDtos.CreateOrUpdateJobRequest(
+                "Cloud Graduate Engineer (External)",
+                "Apply via official company career site.",
+                "Cloud services", "Java", "Hyderabad",
+                WorkMode.HYBRID, EmploymentType.FULL_TIME, ExperienceLevel.FRESHER,
+                0, 1, new BigDecimal("1400000"), new BigDecimal("2200000"),
+                "INR", 3, null, null, LocalDate.now().plusDays(30), JobStatus.ACTIVE,
+                "https://careers.example.com/cloud-grad",
+                List.of(new JobDtos.JobSkillDto("Java", true))
+        );
+        MvcResult extRes = mockMvc.perform(post("/api/recruiter/jobs")
+                        .header("Authorization", "Bearer " + recruiterToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(extJobReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.sourceType").value("EXTERNAL_LINK"))
+                .andExpect(jsonPath("$.externalApplyUrl").value("https://careers.example.com/cloud-grad"))
+                .andReturn();
+        long extJobId = objectMapper.readTree(extRes.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(post("/api/student/applications")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new ApplicationDtos.ApplyJobRequest(extJobId, null, "Applied via external career portal"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("APPLIED"));
+
+        // 10. ATS Resume Analyzer, Interview Prep, & In-App Messaging
+        mockMvc.perform(post("/api/student/ats-analyze")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new FeatureDtos.AtsAnalyzeRequest(jobId, resumeId, null))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.atsScore").isNumber())
+                .andExpect(jsonPath("$.matchedKeywords").isArray());
+
+        mockMvc.perform(get("/api/jobs/" + jobId + "/interview-prep"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questions").isArray())
+                .andExpect(jsonPath("$.checklist").isArray());
+
+        mockMvc.perform(post("/api/applications/" + applicationId + "/messages")
+                        .header("Authorization", "Bearer " + recruiterToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new FeatureDtos.SendMessageRequest("Please join 10 minutes early for the technical round."))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.content").value("Please join 10 minutes early for the technical round."));
+
+        mockMvc.perform(get("/api/applications/" + applicationId + "/messages")
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].senderRole").value("RECRUITER"));
     }
 
     private byte[] createSampleResumePdf(String text) throws Exception {

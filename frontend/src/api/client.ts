@@ -1,5 +1,12 @@
 import axios from 'axios';
 
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+
+export const buildApiUrl = (path: string) => {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${cleanPath}`;
+};
+
 let inMemoryAccessToken: string | null = null;
 
 export const setAccessToken = (token: string | null) => {
@@ -7,7 +14,7 @@ export const setAccessToken = (token: string | null) => {
 };
 
 export const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -39,7 +46,7 @@ apiClient.interceptors.response.use(
       try {
         if (!refreshPromise) {
           refreshPromise = axios
-            .post('/api/auth/refresh', {}, { withCredentials: true })
+            .post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true })
             .then((res) => {
               const token = res.data?.accessToken ?? null;
               setAccessToken(token);

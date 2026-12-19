@@ -35,8 +35,11 @@ export const RecruiterJobFormPage: React.FC = () => {
   const [salaryMin, setSalaryMin] = useState('');
   const [salaryMax, setSalaryMax] = useState('');
   const [openings, setOpenings] = useState('1');
+  const [minCgpa, setMinCgpa] = useState('');
+  const [eligibleGradYear, setEligibleGradYear] = useState('');
   const [deadline, setDeadline] = useState('');
   const [status, setStatus] = useState<JobStatus>('ACTIVE');
+  const [externalApplyUrl, setExternalApplyUrl] = useState('');
   const [skills, setSkills] = useState<JobSkill[]>([]);
   const [skillInput, setSkillInput] = useState('');
   const [skillRequired, setSkillRequired] = useState(true);
@@ -59,8 +62,11 @@ export const RecruiterJobFormPage: React.FC = () => {
         setSalaryMin(job.salaryMin ? String(job.salaryMin) : '');
         setSalaryMax(job.salaryMax ? String(job.salaryMax) : '');
         setOpenings(String(job.openings));
+        setMinCgpa(job.minCgpa !== undefined && job.minCgpa !== null ? String(job.minCgpa) : '');
+        setEligibleGradYear(job.eligibleGradYear ? String(job.eligibleGradYear) : '');
         setDeadline(job.deadline || '');
         setStatus(job.status);
+        setExternalApplyUrl(job.externalApplyUrl || '');
         setSkills(job.skills || []);
       })
       .catch((err) => {
@@ -97,8 +103,11 @@ export const RecruiterJobFormPage: React.FC = () => {
       salaryMax: salaryMax ? Number(salaryMax) : null,
       currency: 'INR',
       openings: Number(openings) || 1,
+      minCgpa: minCgpa ? Number(minCgpa) : null,
+      eligibleGradYear: eligibleGradYear ? Number(eligibleGradYear) : null,
       deadline: deadline || null,
       status,
+      externalApplyUrl: externalApplyUrl.trim() || null,
       skills,
     };
 
@@ -129,7 +138,7 @@ export const RecruiterJobFormPage: React.FC = () => {
   return (
     <DashboardLayout
       title={isEdit ? 'Edit Job Listing' : 'Post a New Job or Internship'}
-      subtitle="Specify required skills accurately so SmartHire can match top candidates."
+      subtitle="Specify required skills accurately so NexHire can match top candidates."
       actions={
         <Link to="/recruiter/jobs" className="btn-secondary">
           <ArrowLeft className="h-4 w-4" /> Back to Jobs
@@ -216,6 +225,17 @@ export const RecruiterJobFormPage: React.FC = () => {
             <input type="number" min="1" value={openings} onChange={(e) => setOpenings(e.target.value)} className="input-field" />
           </div>
 
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Min CGPA (Campus Filter)</label>
+              <input type="number" step="0.1" min="0" max="10" value={minCgpa} onChange={(e) => setMinCgpa(e.target.value)} placeholder="e.g. 7.0" className="input-field" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Eligible Grad Year</label>
+              <input type="number" min="2020" max="2032" value={eligibleGradYear} onChange={(e) => setEligibleGradYear(e.target.value)} placeholder="e.g. 2026" className="input-field" />
+            </div>
+          </div>
+
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">Application Deadline</label>
             <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="input-field" />
@@ -231,6 +251,19 @@ export const RecruiterJobFormPage: React.FC = () => {
               </select>
             </div>
           )}
+
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              External Career Portal URL (Optional — leave blank to accept applications directly on NexHire)
+            </label>
+            <input
+              type="url"
+              value={externalApplyUrl}
+              onChange={(e) => setExternalApplyUrl(e.target.value)}
+              placeholder="https://careers.company.com/job/123"
+              className="input-field"
+            />
+          </div>
         </div>
 
         <div>
