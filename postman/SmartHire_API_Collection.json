@@ -1,0 +1,376 @@
+{
+  "info": {
+    "name": "SmartHire – Smart Recruitment & Job Portal API",
+    "_postman_id": "8e4c5a20-5f9b-4a3e-9a4e-1b2c3d4e5f01",
+    "description": "Complete Postman Collection for SmartHire (Spring Boot + JWT + MySQL). Login requests automatically save JWT tokens to collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "studentToken", "value": "" },
+    { "key": "recruiterToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "jobId", "value": "1" },
+    { "key": "applicationId", "value": "1" },
+    { "key": "resumeId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Demo Candidate\",\n  \"email\": \"candidate.demo@smarthire.io\",\n  \"password\": \"Student@123\",\n  \"phone\": \"+91 9876543210\",\n  \"role\": \"STUDENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Recruiter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rohan Bhardwaj\",\n  \"email\": \"rohan.hr@techcorp.io\",\n  \"password\": \"Recruiter@123\",\n  \"phone\": \"+91 9876543211\",\n  \"role\": \"RECRUITER\",\n  \"companyName\": \"TechCorp India\",\n  \"designation\": \"Talent Lead\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Student (Auto-saves studentToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('studentToken', json.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@smarthire.io\",\n  \"password\": \"Student@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Recruiter (Auto-saves recruiterToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('recruiterToken', json.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"recruiter@smarthire.io\",\n  \"password\": \"Recruiter@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin (Auto-saves adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('adminToken', json.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@smarthire.io\",\n  \"password\": \"Admin@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Public Jobs & Companies",
+      "item": [
+        {
+          "name": "Get Public Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/public/stats" }
+        },
+        {
+          "name": "Search & Filter Jobs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/jobs?keyword=Java&workMode=HYBRID&page=0&size=9"
+          }
+        },
+        {
+          "name": "Get Featured Jobs",
+          "request": { "method": "GET", "url": "{{baseUrl}}/jobs/featured" }
+        },
+        {
+          "name": "Get Job Details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/jobs/{{jobId}}" }
+        },
+        {
+          "name": "Get Top Companies",
+          "request": { "method": "GET", "url": "{{baseUrl}}/companies/top" }
+        }
+      ]
+    },
+    {
+      "name": "3. Student",
+      "item": [
+        {
+          "name": "Student Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/student/dashboard"
+          }
+        },
+        {
+          "name": "Get Student Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/student/profile"
+          }
+        },
+        {
+          "name": "Upload Resume (PDF/DOCX)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/student/resumes",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            }
+          }
+        },
+        {
+          "name": "Get Recommended Jobs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/student/recommended-jobs"
+          }
+        },
+        {
+          "name": "Toggle Save Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/student/saved-jobs/{{jobId}}"
+          }
+        },
+        {
+          "name": "Apply for Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/student/applications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobId\": 2,\n  \"coverLetter\": \"I have strong experience in Java Spring Boot, React, and MySQL.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/student/applications"
+          }
+        },
+        {
+          "name": "My Interviews",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/student/interviews"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Recruiter",
+      "item": [
+        {
+          "name": "Recruiter Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiterToken}}" }],
+            "url": "{{baseUrl}}/recruiter/dashboard"
+          }
+        },
+        {
+          "name": "Update Company Profile (with HR Email)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{recruiterToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/recruiter/company",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"NovaTech Systems\",\n  \"industry\": \"Cloud & Enterprise SaaS\",\n  \"companySize\": \"500-1000\",\n  \"website\": \"https://novatech-systems.example.com\",\n  \"hrEmail\": \"careers@novatech-systems.example.com\",\n  \"headquarters\": \"Bengaluru, India\",\n  \"description\": \"Cloud observability and fintech engineering.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Test SMTP Email Dispatch",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiterToken}}" }],
+            "url": "{{baseUrl}}/recruiter/company/test-email"
+          }
+        },
+        {
+          "name": "Post New Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{recruiterToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/recruiter/jobs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java Spring Boot Backend Developer\",\n  \"description\": \"Build scalable REST APIs and MySQL services.\",\n  \"location\": \"Bengaluru, India\",\n  \"workMode\": \"HYBRID\",\n  \"employmentType\": \"FULL_TIME\",\n  \"experienceLevel\": \"FRESHER\",\n  \"minExperienceYears\": 0,\n  \"maxExperienceYears\": 2,\n  \"salaryMin\": 700000,\n  \"salaryMax\": 1200000,\n  \"openings\": 3,\n  \"skills\": [\n    { \"name\": \"Java\", \"required\": true },\n    { \"name\": \"Spring Boot\", \"required\": true },\n    { \"name\": \"MySQL\", \"required\": true }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "List Recruiter Applicants",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiterToken}}" }],
+            "url": "{{baseUrl}}/recruiter/applicants?page=0&size=12"
+          }
+        },
+        {
+          "name": "Update Applicant Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{recruiterToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/recruiter/applicants/{{applicationId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHORTLISTED\",\n  \"recruiterNotes\": \"Strong Java and Spring Boot background.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Schedule Interview",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{recruiterToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/recruiter/interviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": 1,\n  \"scheduledDate\": \"2026-12-26\",\n  \"startTime\": \"11:00\",\n  \"durationMinutes\": 45,\n  \"mode\": \"ONLINE\",\n  \"meetingLink\": \"https://meet.google.com/smarthire-round1\",\n  \"interviewerName\": \"Vikram Malhotra\",\n  \"notes\": \"Technical round covering Java, SQL, and REST APIs.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Admin & Notifications",
+      "item": [
+        {
+          "name": "Admin Analytics Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/dashboard"
+          }
+        },
+        {
+          "name": "Admin List Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users?page=0&size=20"
+          }
+        },
+        {
+          "name": "Admin Toggle User Active",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users/3/toggle-active"
+          }
+        },
+        {
+          "name": "Admin List Reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/reports"
+          }
+        },
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/notifications"
+          }
+        }
+      ]
+    }
+  ]
+}

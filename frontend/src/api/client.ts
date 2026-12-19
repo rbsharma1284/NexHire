@@ -1,0 +1,85 @@
+import axios from 'axios';
+
+let inMemoryAccessToken: string | null = null;
+
+export const setAccessToken = (token: string | null) => {
+  inMemoryAccessToken = token;
+};
+
+export const apiClient = axios.create({
+  baseURL: '/api',
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+apiClient.interceptors.request.use((config) => {
+  if (inMemoryAccessToken && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${inMemoryAccessToken}`;
+  }
+  return config;
+});
+
+let refreshPromise: Promise<string | null> | null = null;
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes('/auth/login') &&
+      !originalRequest.url?.includes('/auth/register') &&
+      !originalRequest.url?.includes('/auth/refresh')
+    ) {
+      originalRequest._retry = true;
+      try {
+        if (!refreshPromise) {
+          refreshPromise = axios
+            .post('/api/auth/refresh', {}, { withCredentials: true })
+            .then((res) => {
+              const token = res.data?.accessToken ?? null;
+              setAccessToken(token);
+              return token;
+            })
+            .catch(() => {
+              setAccessToken(null);
+              return null;
+            })
+            .finally(() => {
+              refreshPromise = null;
+            });
+        }
+        const newToken = await refreshPromise;
+        if (newToken) {
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          return apiClient(originalRequest);
+        }
+      } catch {
+        setAccessToken(null);
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export const extractErrorMessage = (err: unknown, fallback = 'Something went wrong'): string => {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as { message?: string; fieldErrors?: Record<string, string> } | string | undefined;
+    if (typeof data === 'object' && data !== null) {
+      if (data.fieldErrors) {
+        const first = Object.values(data.fieldErrors)[0];
+        if (first) return first;
+      }
+      if (data.message) return data.message;
+    }
+    if (!err.response || (err.response.status >= 500 && (!data || typeof data === 'string'))) {
+      return 'Backend server is not running on port 8080. Please start Spring Boot (mvn spring-boot:run) with MySQL configured.';
+    }
+  }
+  if (err instanceof Error) return err.message;
+  return fallback;
+};

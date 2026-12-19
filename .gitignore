@@ -1,0 +1,31 @@
+# Environment & Secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Uploaded Resumes
+uploads/
+backend/uploads/
+
+# Java / Maven
+target/
+*.jar
+*.war
+*.class
+*.log
+
+# Node / Vite / React
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
