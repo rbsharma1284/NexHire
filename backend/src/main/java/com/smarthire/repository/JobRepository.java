@@ -24,4 +24,16 @@ public interface JobRepository extends JpaRepository<Job, Long>, JpaSpecificatio
 
     @Query("SELECT DISTINCT j FROM Job j LEFT JOIN FETCH j.company LEFT JOIN FETCH j.jobSkills js LEFT JOIN FETCH js.skill WHERE j.id = :id")
     java.util.Optional<Job> findDetailedById(@Param("id") Long id);
+
+    @Query("SELECT DISTINCT j FROM Job j " +
+            "LEFT JOIN FETCH j.company " +
+            "LEFT JOIN FETCH j.recruiterProfile rp " +
+            "LEFT JOIN FETCH rp.user " +
+            "LEFT JOIN FETCH j.jobSkills js " +
+            "LEFT JOIN FETCH js.skill " +
+            "WHERE j.status = :status ORDER BY j.createdAt DESC")
+    List<Job> findDetailedByStatusOrderByCreatedAtDesc(@Param("status") JobStatus status);
+
+    @Query("SELECT j.company.id, COUNT(j) FROM Job j WHERE j.status = :status GROUP BY j.company.id")
+    List<Object[]> countGroupedByCompanyAndStatus(@Param("status") JobStatus status);
 }

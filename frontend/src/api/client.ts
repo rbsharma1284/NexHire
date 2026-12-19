@@ -7,10 +7,20 @@ export const buildApiUrl = (path: string) => {
   return `${API_BASE_URL}${cleanPath}`;
 };
 
-let inMemoryAccessToken: string | null = null;
+const TOKEN_KEY = 'nexhire_session_token';
+
+let inMemoryAccessToken: string | null =
+  typeof window !== 'undefined' ? window.sessionStorage.getItem(TOKEN_KEY) : null;
 
 export const setAccessToken = (token: string | null) => {
   inMemoryAccessToken = token;
+  if (typeof window !== 'undefined') {
+    if (token) {
+      window.sessionStorage.setItem(TOKEN_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(TOKEN_KEY);
+    }
+  }
 };
 
 export const apiClient = axios.create({

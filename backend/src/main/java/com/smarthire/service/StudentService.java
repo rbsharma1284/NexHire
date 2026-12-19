@@ -285,25 +285,51 @@ public class StudentService {
                 .map(mapper::toInterviewDto)
                 .toList();
 
-        List<Job> activeJobs = jobRepository.findByStatusOrderByCreatedAtDesc(JobStatus.ACTIVE);
+        List<Job> activeJobs = jobRepository.findDetailedByStatusOrderByCreatedAtDesc(JobStatus.ACTIVE);
+        List<Job> savedEntities = savedJobRepository
+                .findByStudentProfileIdOrderBySavedAtDesc(profile.getId(), PageRequest.of(0, 4))
+                .getContent()
+                .stream()
+                .map(SavedJob::getJob)
+                .toList();
+        List<Job> recentEntities = recentlyViewedJobRepository
+                .findTop8ByStudentProfileIdOrderByViewedAtDesc(profile.getId())
+                .stream()
+                .limit(4)
+                .map(RecentlyViewedJob::getJob)
+                .toList();
+
+        List<Job> allReferencedJobs = new ArrayList<>();
+        allReferencedJobs.addAll(activeJobs);
+        allReferencedJobs.addAll(savedEntities);
+        allReferencedJobs.addAll(recentEntities);
+
+        List<Long> allJobIds = allReferencedJobs.stream().map(Job::getId).distinct().toList();
+        Map<Long, Long> appCounts = new HashMap<>();
+        if (!allJobIds.isEmpty()) {
+            for (Object[] row : applicationRepository.countApplicantsGroupedByJobIds(allJobIds)) {
+                appCounts.put((Long) row[0], (Long) row[1]);
+            }
+        }
+        Map<Long, Long> compCounts = new HashMap<>();
+        for (Object[] row : jobRepository.countGroupedByCompanyAndStatus(JobStatus.ACTIVE)) {
+            compCounts.put((Long) row[0], (Long) row[1]);
+        }
+        Set<Long> savedIds = savedJobRepository.findSavedJobIdsByStudentProfileId(profile.getId());
+        Set<Long> appliedIds = applicationRepository.findAppliedJobIdsByStudentProfileId(profile.getId());
+
         List<JobDtos.JobDto> recommendedJobs = activeJobs.stream()
-                .map(job -> toStudentJobDto(job, profile))
+                .map(job -> toStudentJobDtoFast(job, profile, appCounts, compCounts, savedIds, appliedIds))
                 .sorted(Comparator.comparing(JobDtos.JobDto::matchPercentage, Comparator.nullsLast(Comparator.reverseOrder())))
                 .limit(4)
                 .toList();
 
-        List<JobDtos.JobDto> savedJobs = savedJobRepository
-                .findByStudentProfileIdOrderBySavedAtDesc(profile.getId(), PageRequest.of(0, 4))
-                .getContent()
-                .stream()
-                .map(sj -> toStudentJobDto(sj.getJob(), profile))
+        List<JobDtos.JobDto> savedJobs = savedEntities.stream()
+                .map(job -> toStudentJobDtoFast(job, profile, appCounts, compCounts, savedIds, appliedIds))
                 .toList();
 
-        List<JobDtos.JobDto> recentlyViewed = recentlyViewedJobRepository
-                .findTop8ByStudentProfileIdOrderByViewedAtDesc(profile.getId())
-                .stream()
-                .limit(4)
-                .map(rv -> toStudentJobDto(rv.getJob(), profile))
+        List<JobDtos.JobDto> recentlyViewed = recentEntities.stream()
+                .map(job -> toStudentJobDtoFast(job, profile, appCounts, compCounts, savedIds, appliedIds))
                 .toList();
 
         return new StudentDtos.StudentDashboardDto(
@@ -319,6 +345,25 @@ public class StudentService {
                 savedJobs,
                 recentlyViewed
         );
+    }
+
+    private JobDtos.JobDto toStudentJobDtoFast(
+            Job job,
+            StudentProfile profile,
+            Map<Long, Long> appCounts,
+            Map<Long, Long> compCounts,
+            Set<Long> savedIds,
+            Set<Long> appliedIds
+    ) {
+        JobMatchService.MatchBreakdown match = jobMatchService.computeMatch(profile, job);
+        JobMatchService.EligibilityResult eligibility = jobMatchService.computeEligibility(job, profile);
+        long applicantsCount = appCounts.getOrDefault(job.getId(), 0L);
+        long companyActiveJobs = compCounts.getOrDefault(job.getCompany().getId(), 0L);
+        boolean saved = savedIds.contains(job.getId());
+        boolean applied = appliedIds.contains(job.getId());
+        return mapper.toJobDto(job, applicantsCount, companyActiveJobs,
+                match.matchPercentage(), match.matchedSkills(), match.missingSkills(),
+                eligibility.eligible(), eligibility.reason(), saved, applied);
     }
 
     private JobDtos.JobDto toStudentJobDto(Job job, StudentProfile profile) {

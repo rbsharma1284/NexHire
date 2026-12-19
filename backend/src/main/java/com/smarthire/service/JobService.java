@@ -105,15 +105,17 @@ public class JobService {
 
         Page<Job> jobPage = jobRepository.findAll(spec, pageable);
         StudentProfile currentStudent = resolveCurrentStudent();
-        return mapper.toPageResponse(jobPage, job -> enrichJobDto(job, currentStudent));
+        BatchJobLookup lookup = buildLookup(jobPage.getContent(), currentStudent);
+        return mapper.toPageResponse(jobPage, job -> enrichJobDtoWithLookup(job, currentStudent, lookup));
     }
 
     @Transactional(readOnly = true)
     public List<JobDtos.JobDto> getFeaturedJobs() {
         StudentProfile currentStudent = resolveCurrentStudent();
-        return jobRepository.findTop6ByStatusOrderByCreatedAtDesc(JobStatus.ACTIVE)
-                .stream()
-                .map(job -> enrichJobDto(job, currentStudent))
+        List<Job> featured = jobRepository.findTop6ByStatusOrderByCreatedAtDesc(JobStatus.ACTIVE);
+        BatchJobLookup lookup = buildLookup(featured, currentStudent);
+        return featured.stream()
+                .map(job -> enrichJobDtoWithLookup(job, currentStudent, lookup))
                 .toList();
     }
 
@@ -144,9 +146,10 @@ public class JobService {
         StudentProfile student = studentProfileRepository.findDetailedByUserId(studentUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("Student profile not found"));
 
-        return jobRepository.findByStatusOrderByCreatedAtDesc(JobStatus.ACTIVE)
-                .stream()
-                .map(job -> enrichJobDto(job, student))
+        List<Job> activeJobs = jobRepository.findDetailedByStatusOrderByCreatedAtDesc(JobStatus.ACTIVE);
+        BatchJobLookup lookup = buildLookup(activeJobs, student);
+        return activeJobs.stream()
+                .map(job -> enrichJobDtoWithLookup(job, student, lookup))
                 .sorted(Comparator.comparing(JobDtos.JobDto::matchPercentage, Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
     }
@@ -320,6 +323,64 @@ public class JobService {
             return null;
         }
         return studentProfileRepository.findDetailedByUserId(userOpt.get().getId()).orElse(null);
+    }
+
+    public record BatchJobLookup(
+            Map<Long, Long> applicantCounts,
+            Map<Long, Long> companyActiveCounts,
+            Set<Long> savedJobIds,
+            Set<Long> appliedJobIds
+    ) {}
+
+    public BatchJobLookup buildLookup(List<Job> jobs, StudentProfile student) {
+        if (jobs == null || jobs.isEmpty()) {
+            return new BatchJobLookup(Map.of(), Map.of(), Set.of(), Set.of());
+        }
+        List<Long> jobIds = jobs.stream().map(Job::getId).distinct().toList();
+        Map<Long, Long> appCounts = new HashMap<>();
+        for (Object[] row : applicationRepository.countApplicantsGroupedByJobIds(jobIds)) {
+            appCounts.put((Long) row[0], (Long) row[1]);
+        }
+        Map<Long, Long> compCounts = new HashMap<>();
+        for (Object[] row : jobRepository.countGroupedByCompanyAndStatus(JobStatus.ACTIVE)) {
+            compCounts.put((Long) row[0], (Long) row[1]);
+        }
+        Set<Long> savedIds = student != null
+                ? savedJobRepository.findSavedJobIdsByStudentProfileId(student.getId())
+                : Set.of();
+        Set<Long> appliedIds = student != null
+                ? applicationRepository.findAppliedJobIdsByStudentProfileId(student.getId())
+                : Set.of();
+        return new BatchJobLookup(appCounts, compCounts, savedIds, appliedIds);
+    }
+
+    public JobDtos.JobDto enrichJobDtoWithLookup(Job job, StudentProfile student, BatchJobLookup lookup) {
+        long applicantsCount = lookup.applicantCounts().getOrDefault(job.getId(), 0L);
+        long companyActiveJobs = lookup.companyActiveCounts().getOrDefault(job.getCompany().getId(), 0L);
+        JobMatchService.EligibilityResult eligibility = jobMatchService.computeEligibility(job, student);
+
+        if (student == null) {
+            return mapper.toJobDto(
+                    job, applicantsCount, companyActiveJobs, null, List.of(), List.of(),
+                    eligibility.eligible(), eligibility.reason(), false, false);
+        }
+
+        JobMatchService.MatchBreakdown match = jobMatchService.computeMatch(student, job);
+        boolean saved = lookup.savedJobIds().contains(job.getId());
+        boolean applied = lookup.appliedJobIds().contains(job.getId());
+
+        return mapper.toJobDto(
+                job,
+                applicantsCount,
+                companyActiveJobs,
+                match.matchPercentage(),
+                match.matchedSkills(),
+                match.missingSkills(),
+                eligibility.eligible(),
+                eligibility.reason(),
+                saved,
+                applied
+        );
     }
 
     public JobDtos.JobDto enrichJobDto(Job job, StudentProfile student) {

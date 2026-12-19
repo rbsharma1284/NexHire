@@ -39,4 +39,10 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
     long countByJobId(Long jobId);
     long countByStatus(ApplicationStatus status);
     List<Application> findTop5ByJobRecruiterProfileIdOrderByAppliedAtDesc(Long recruiterId);
+
+    @Query("SELECT a.job.id, COUNT(a) FROM Application a WHERE a.job.id IN :jobIds GROUP BY a.job.id")
+    List<Object[]> countApplicantsGroupedByJobIds(@Param("jobIds") List<Long> jobIds);
+
+    @Query("SELECT a.job.id FROM Application a WHERE a.studentProfile.id = :studentProfileId")
+    java.util.Set<Long> findAppliedJobIdsByStudentProfileId(@Param("studentProfileId") Long studentProfileId);
 }
