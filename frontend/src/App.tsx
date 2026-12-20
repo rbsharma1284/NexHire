@@ -6,6 +6,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 
 import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPages';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { JobsBrowsePage } from './pages/JobsBrowsePage';
 import { JobDetailsPage } from './pages/JobDetailsPage';
 import { JobApplyPage } from './pages/JobApplyPage';
@@ -53,6 +54,7 @@ export const App: React.FC = () => {
             <Route path="/recruiter/login" element={<AuthPage mode="login" defaultRole="RECRUITER" />} />
             <Route path="/recruiter/register" element={<AuthPage mode="register" defaultRole="RECRUITER" />} />
             <Route path="/admin/login" element={<AuthPage mode="login" defaultRole="ADMIN" />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
             {/* Student Routes */}
             <Route

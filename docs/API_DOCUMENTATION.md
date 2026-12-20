@@ -14,6 +14,8 @@ Authentication uses JWT delivered via **HttpOnly cookies** (`smarthire_access_to
 | POST | `/api/auth/login` | Public | Authenticate user and issue JWT access + refresh tokens |
 | POST | `/api/auth/refresh` | Public | Rotate access token using HttpOnly refresh cookie |
 | POST | `/api/auth/logout` | Public | Clear authentication cookies |
+| POST | `/api/auth/forgot-password` | Public | Issue a 6-digit verification code (emailed via SMTP when configured) |
+| POST | `/api/auth/reset-password` | Public | Verify 6-digit code and set a new BCrypt-hashed password |
 | GET | `/api/auth/me` | Authenticated | Return current user summary |
 
 ## 2. Public Discovery (`/api/public`, `/api/jobs`, `/api/companies`)

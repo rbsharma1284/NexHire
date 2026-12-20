@@ -28,7 +28,7 @@ public class EmailService {
     public EmailService(
             ObjectProvider<JavaMailSender> mailSenderProvider,
             @Value("${app.mail.enabled:false}") boolean mailEnabled,
-            @Value("${app.mail.from:noreply@smarthire.io}") String fromAddress,
+            @Value("${app.mail.from:noreply@nexhire.io}") String fromAddress,
             @Value("${spring.mail.username:}") String mailUsername
     ) {
         this.mailSenderProvider = mailSenderProvider;
@@ -251,6 +251,29 @@ public class EmailService {
                 </div>
                 """;
         return sendMimeEmailInternal(recipientEmail, "[NexHire] SMTP Configuration Verified", html, null, null);
+    }
+
+    public boolean sendPasswordResetOtp(String recipientEmail, String fullName, String otpCode, int expiresInMinutes) {
+        if (!isSmtpReady() || recipientEmail == null || recipientEmail.isBlank()) {
+            return false;
+        }
+        String subject = "[NexHire] Password Reset Verification Code";
+        String html = """
+                <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+                  <div style="background:#0f172a;color:#ffffff;padding:20px 24px;">
+                    <h2 style="margin:0;font-size:18px;">NexHire &bull; Password Reset</h2>
+                  </div>
+                  <div style="padding:24px;color:#1e293b;font-size:14px;line-height:1.6;">
+                    <p>Hi <strong>%s</strong>,</p>
+                    <p>We received a request to reset your NexHire password. Enter the 6-digit verification code below:</p>
+                    <div style="margin:20px 0;padding:16px;text-align:center;background:#eef2ff;border:1px dashed #6366f1;border-radius:10px;">
+                      <span style="font-size:28px;font-weight:800;letter-spacing:6px;color:#312e81;">%s</span>
+                    </div>
+                    <p style="font-size:13px;color:#475569;">This code expires in <strong>%d minutes</strong>. If you did not request a password reset, you can safely ignore this email.</p>
+                  </div>
+                </div>
+                """.formatted(esc(nonEmpty(fullName, "User")), esc(otpCode), expiresInMinutes);
+        return sendMimeEmailInternal(recipientEmail, subject, html, null, null);
     }
 
     private void sendMimeEmail(String to, String subject, String html, String attachmentName, String attachmentPath) {

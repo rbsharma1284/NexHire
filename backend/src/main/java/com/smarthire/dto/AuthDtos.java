@@ -4,6 +4,7 @@ import com.smarthire.entity.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
@@ -56,5 +57,32 @@ public class AuthDtos {
             String tokenType,
             String accessToken,
             UserSummaryDto user
+    ) {}
+
+    public record ForgotPasswordRequest(
+            @NotBlank(message = "Email is required")
+            @Email(message = "Invalid email format")
+            String email
+    ) {}
+
+    public record ForgotPasswordResponse(
+            String message,
+            boolean emailSent,
+            String previewCode,
+            int expiresInMinutes
+    ) {}
+
+    public record ResetPasswordRequest(
+            @NotBlank(message = "Email is required")
+            @Email(message = "Invalid email format")
+            String email,
+
+            @NotBlank(message = "Verification code is required")
+            @Pattern(regexp = "\\d{6}", message = "Verification code must be 6 digits")
+            String code,
+
+            @NotBlank(message = "New password is required")
+            @Size(min = 6, max = 100, message = "Password must be at least 6 characters")
+            String newPassword
     ) {}
 }

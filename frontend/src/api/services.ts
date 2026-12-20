@@ -9,6 +9,7 @@ import type {
   Company,
   EmploymentType,
   ExperienceLevel,
+  ForgotPasswordResponse,
   Interview,
   InterviewMode,
   InterviewPrep,
@@ -49,6 +50,12 @@ export const authApi = {
   refresh: () => apiClient.post<AuthResponse>('/auth/refresh').then((r) => r.data),
 
   logout: () => apiClient.post('/auth/logout').then((r) => r.data),
+
+  forgotPassword: (email: string) =>
+    apiClient.post<ForgotPasswordResponse>('/auth/forgot-password', { email }).then((r) => r.data),
+
+  resetPassword: (payload: { email: string; code: string; newPassword: string }) =>
+    apiClient.post<{ message: string }>('/auth/reset-password', payload).then((r) => r.data),
 
   me: () => apiClient.get<UserSummary>('/auth/me').then((r) => r.data),
 };

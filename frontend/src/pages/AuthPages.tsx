@@ -90,16 +90,23 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode, defaultRole }) => {
   const fillDemo = (demoRole: Role) => {
     setRole(demoRole);
     if (demoRole === 'STUDENT') {
-      setEmail('student@smarthire.io');
+      setEmail('student@nexhire.io');
       setPassword('Student@123');
     } else if (demoRole === 'RECRUITER') {
-      setEmail('recruiter@smarthire.io');
+      setEmail('recruiter@nexhire.io');
       setPassword('Recruiter@123');
     } else {
-      setEmail('admin@smarthire.io');
+      setEmail('admin@nexhire.io');
       setPassword('Admin@123');
     }
   };
+
+  const currentLoginPath =
+    defaultRole === 'ADMIN'
+      ? '/admin/login'
+      : role === 'RECRUITER'
+      ? '/recruiter/login'
+      : '/student/login';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
@@ -189,7 +196,18 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode, defaultRole }) => {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Password</label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-semibold text-slate-700">Password</label>
+                {mode === 'login' && (
+                  <Link
+                    to="/forgot-password"
+                    state={{ email, loginPath: currentLoginPath }}
+                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                  >
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
                 <input

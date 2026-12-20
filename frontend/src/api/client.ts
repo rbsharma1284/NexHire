@@ -94,6 +94,9 @@ export const extractErrorMessage = (err: unknown, fallback = 'Something went wro
       if (data.message) return data.message;
     }
     if (!err.response || (err.response.status >= 500 && (!data || typeof data === 'string'))) {
+      if (API_BASE_URL.startsWith('http') && !API_BASE_URL.includes('localhost')) {
+        return 'Unable to reach the NexHire server. If the server was sleeping, please wait a few seconds and try again.';
+      }
       return 'Backend server is not running on port 8080. Please start Spring Boot (mvn spring-boot:run) with MySQL configured.';
     }
   }

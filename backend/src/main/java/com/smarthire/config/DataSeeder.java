@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Component
@@ -41,6 +42,7 @@ public class DataSeeder implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         if (userRepository.count() > 0) {
+            migrateLegacyDemoEmails();
             externalJobSyncService.ensureMncDirectorySeeded();
             return;
         }
@@ -54,7 +56,7 @@ public class DataSeeder implements CommandLineRunner {
         // 2. Admin account
         User admin = userRepository.save(User.builder()
                 .fullName("Ananya Sharma")
-                .email("admin@smarthire.io")
+                .email("admin@nexhire.io")
                 .passwordHash(passwordEncoder.encode("Admin@123"))
                 .phone("+91 98100 10001")
                 .role(Role.ADMIN)
@@ -114,7 +116,7 @@ public class DataSeeder implements CommandLineRunner {
 
         User rec1User = userRepository.save(User.builder()
                 .fullName("Vikram Malhotra")
-                .email("recruiter@smarthire.io")
+                .email("recruiter@nexhire.io")
                 .passwordHash(passwordEncoder.encode("Recruiter@123"))
                 .phone("+91 98200 20002")
                 .role(Role.RECRUITER)
@@ -151,7 +153,7 @@ public class DataSeeder implements CommandLineRunner {
         // 4. Students
         User student1User = userRepository.save(User.builder()
                 .fullName("Aarav Patel")
-                .email("student@smarthire.io")
+                .email("student@nexhire.io")
                 .passwordHash(passwordEncoder.encode("Student@123"))
                 .phone("+91 98300 30003")
                 .role(Role.STUDENT)
@@ -198,7 +200,7 @@ public class DataSeeder implements CommandLineRunner {
 
         User student2User = userRepository.save(User.builder()
                 .fullName("Priya Verma")
-                .email("priya@smarthire.io")
+                .email("priya@nexhire.io")
                 .passwordHash(passwordEncoder.encode("Student@123"))
                 .phone("+91 98300 30004")
                 .role(Role.STUDENT)
@@ -306,7 +308,7 @@ public class DataSeeder implements CommandLineRunner {
                 .startTime(LocalTime.of(11, 0))
                 .durationMinutes(45)
                 .mode(InterviewMode.ONLINE)
-                .meetingLink("https://meet.google.com/smarthire-tech-round")
+                .meetingLink("https://meet.google.com/nexhire-tech-round")
                 .interviewerName("Vikram Malhotra & Senior Architect")
                 .notes("Round 1: Core Java, Spring Boot architecture, and live SQL schema discussion.")
                 .status(InterviewStatus.SCHEDULED)
@@ -345,6 +347,23 @@ public class DataSeeder implements CommandLineRunner {
                 .build());
 
         externalJobSyncService.ensureMncDirectorySeeded();
+    }
+
+    private void migrateLegacyDemoEmails() {
+        Map<String, String> legacyToNexhire = Map.of(
+                "admin@smarthire.io", "admin@nexhire.io",
+                "recruiter@smarthire.io", "recruiter@nexhire.io",
+                "student@smarthire.io", "student@nexhire.io",
+                "priya@smarthire.io", "priya@nexhire.io"
+        );
+        legacyToNexhire.forEach((oldEmail, newEmail) -> {
+            if (!userRepository.existsByEmailIgnoreCase(newEmail)) {
+                userRepository.findByEmailIgnoreCase(oldEmail).ifPresent(user -> {
+                    user.setEmail(newEmail);
+                    userRepository.save(user);
+                });
+            }
+        });
     }
 
     private Job createJobWithSkills(

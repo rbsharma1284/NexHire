@@ -50,6 +50,20 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<AuthDtos.ForgotPasswordResponse> forgotPassword(
+            @Valid @RequestBody AuthDtos.ForgotPasswordRequest request
+    ) {
+        return ResponseEntity.ok(authService.forgotPassword(request));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Map<String, String>> resetPassword(
+            @Valid @RequestBody AuthDtos.ResetPasswordRequest request
+    ) {
+        return ResponseEntity.ok(authService.resetPassword(request));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<AuthDtos.UserSummaryDto> me() {
         Long userId = SecurityUtils.requireCurrentUserId();

@@ -41,6 +41,13 @@ export interface AuthResponse {
   user: UserSummary;
 }
 
+export interface ForgotPasswordResponse {
+  message: string;
+  emailSent: boolean;
+  previewCode?: string | null;
+  expiresInMinutes: number;
+}
+
 export interface Company {
   id: number;
   name: string;

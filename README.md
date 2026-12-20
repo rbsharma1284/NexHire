@@ -78,9 +78,9 @@ mvn spring-boot:run
 Backend runs on `http://localhost:8080`. Swagger UI is available at `http://localhost:8080/swagger-ui.html`.
 
 On first boot (when `users` table is empty), `DataSeeder` populates realistic companies, skills, sample jobs, and demo accounts:
-- **Student**: `student@smarthire.io` / `Student@123`
-- **Recruiter**: `recruiter@smarthire.io` / `Recruiter@123`
-- **Admin**: `admin@smarthire.io` / `Admin@123`
+- **Student**: `student@nexhire.io` / `Student@123`
+- **Recruiter**: `recruiter@nexhire.io` / `Recruiter@123`
+- **Admin**: `admin@nexhire.io` / `Admin@123`
 
 ### 3. Run the Frontend
 ```bash
